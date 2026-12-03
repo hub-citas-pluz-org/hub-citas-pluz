@@ -1,5 +1,5 @@
-# PLANTILLA INACTIVA. Publica la versión compilada en GitHub Pages.
-# No se ejecuta mientras esté en docs/despliegue/. Para activarla, ver docs/despliegue/README.md.
+# Publica la versión compilada (carpeta dist/) en GitHub Pages en cada push a main.
+# Requiere: Settings > Pages > Source = GitHub Actions.
 name: Desplegar en GitHub Pages
 
 on:

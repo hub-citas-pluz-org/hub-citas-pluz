@@ -1,18 +1,14 @@
-# Despliegue en GitHub Pages (preparado, no activado)
+# Despliegue en GitHub Pages
 
-El sitio publicado hoy sigue siendo la versión anterior. La versión nueva **no se publica** hasta que el dueño del repositorio lo autorice. Todo está listo para activarlo en tres pasos.
+La aplicación es Vite + React + TypeScript: hay que **compilarla** antes de publicarla. Por eso Pages ya no puede servir la carpeta raíz de `main` tal cual (el navegador recibiría `/src/main.tsx` sin compilar y la página quedaría en blanco).
 
-## Qué hace
+El flujo `.github/workflows/deploy-pages.yml` compila la app (`npm run build`), corre las pruebas y publica la carpeta `dist/` en cada push a `main`.
 
-`deploy-pages.yml` compila la aplicación (`npm run build`), corre las pruebas y sube la carpeta `dist/` a GitHub Pages cada vez que se actualiza `main`.
+## Configuración necesaria (una sola vez, dueño del repositorio)
 
-## Cómo activarlo (solo cuando se autorice)
+GitHub → **Settings** → **Pages** → **Build and deployment** → **Source** → **GitHub Actions**.
 
-1. **Mover la plantilla** (lo hace Claude o cualquier persona con permiso de escritura):
-   `docs/despliegue/deploy-pages.yml` → `.github/workflows/deploy-pages.yml`.
-2. **Cambiar la fuente de Pages** (requiere permiso de administrador):
-   GitHub → *Settings* → *Pages* → *Build and deployment* → *Source* → **GitHub Actions**.
-3. **Unir a `main`** la rama `v2` (Pull Request de `v2` hacia `main`). Al aceptarlo, el robot publica la versión nueva en unos 2 minutos.
+Después: **Actions** → **Desplegar en GitHub Pages** → **Run workflow** (o vuelve a ejecutar el último). En unos 2 minutos el sitio queda en https://kirioprog.github.io/hub-citas-pluz/.
 
 ## Secretos (a partir de la fase 2)
 
@@ -25,6 +21,6 @@ En *Settings* → *Secrets and variables* → *Actions* → *New repository secr
 
 Nunca se guarda aquí la clave `service_role`.
 
-## Cómo volver atrás
+## Pendiente
 
-En *Settings* → *Pages* → *Source*, elegir de nuevo **Deploy from a branch** (`main`, carpeta raíz) y borrar `.github/workflows/deploy-pages.yml`.
+- `public/brand/login-bg.jpg` (fondo del inicio de sesión) todavía no existe: la página funciona, pero ese archivo devuelve 404 hasta que se suba.
