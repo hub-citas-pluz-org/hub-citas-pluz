@@ -1,6 +1,8 @@
-/* Red vial real (OpenStreetMap) de Santa Anita, Ate y La Molina.
+/* Red vial real (OpenStreetMap) de los 23 distritos de cobertura (Lima Norte, Lima Centro y Callao).
  * geo-data.json se genera con tools/build_graph.py. Aquí se decodifica a un grafo dirigido.
  * Traducción a TypeScript de la versión anterior (js/data.js) SIN cambios de lógica. */
+
+import { ZONES } from './constants';
 
 export type LatLng = [number, number];
 
@@ -51,7 +53,7 @@ export interface Incident {
   match: RegExp;
 }
 
-export const ZONE_NAMES = ['Santa Anita', 'Ate', 'La Molina'] as const;
+export const ZONE_NAMES = ZONES;
 
 /* Tipos de vía (clase OSM) */
 export const CLASSES: RoadClass[] = [
@@ -64,9 +66,9 @@ export const CLASSES: RoadClass[] = [
 
 /* Eventos que alteran el tráfico (se activan en la vista de rutas). */
 export const INCIDENTS: Incident[] = [
-  { id: 'obra', label: 'Obra en Av. Javier Prado Este', factor: 2.6, match: /Javier Prado/ },
-  { id: 'feria', label: 'Congestión en Av. Nicolás Ayllón (Carretera Central)', factor: 2.0, match: /Nicolás de Ayllón/ },
-  { id: 'accidente', label: 'Accidente en Av. La Molina', factor: 3.0, match: /^Avenida La Molina$/ }
+  { id: 'obra', label: 'Obra en Av. Túpac Amaru', factor: 2.6, match: /^Avenida Túpac Amaru$/ },
+  { id: 'feria', label: 'Congestión en Av. Universitaria', factor: 2.0, match: /^Avenida Universitaria$/ },
+  { id: 'accidente', label: 'Accidente en la Panamericana Norte', factor: 3.0, match: /Panamericana Norte/ }
 ];
 
 export interface Graph {

@@ -3,9 +3,11 @@
 Uso:
   python3 tools/build_graph.py roads.json districts.json src/lib/data/geo-data.json
 
-roads.json: vías (trunk, primary, secondary, tertiary y calles residenciales con nombre)
-            del recuadro -12.100,-76.995,-12.018,-76.900 (Santa Anita, Ate y La Molina).
-districts.json: límites administrativos (admin_level=8) de Santa Anita, Ate y La Molina.
+roads.json: vías principales (trunk, primary, secondary y tertiary, con sus enlaces) del recuadro
+            -12.11,-77.20,-11.72,-76.89 (Lima Norte, Lima Centro y Callao).
+districts.json: límites administrativos (admin_level=8) de los 23 distritos de cobertura
+            (zona de concesión de Pluz en Lima Metropolitana y Callao).
+Consultas Overpass usadas: tools/overpass-roads.q y tools/overpass-distritos.q.
 
 El grafo resultante es dirigido (respeta los sentidos únicos), usa solo las intersecciones
 como vértices, conserva la geometría simplificada de cada tramo y se queda con la mayor
@@ -75,6 +77,48 @@ for w in ways:
                 raw_edges.append((seg[0], seg[-1], cls, name, L, oneway, simplify(pts, 3.5)[1:-1]))
             start = k
 
+# Límites de distritos
+def rings(rel):
+    segs = [[(p['lat'], p['lon']) for p in m['geometry']] for m in rel['members'] if m['type'] == 'way' and m.get('role') in ('outer', '') and 'geometry' in m]
+    out = []
+    while segs:
+        ring = segs.pop(0)
+        changed = True
+        while changed and ring[0] != ring[-1]:
+            changed = False
+            for i, s in enumerate(segs):
+                if s[0] == ring[-1]: ring += s[1:]
+                elif s[-1] == ring[-1]: ring += s[::-1][1:]
+                elif s[-1] == ring[0]: ring = s[:-1] + ring
+                elif s[0] == ring[0]: ring = s[::-1][:-1] + ring
+                else: continue
+                segs.pop(i); changed = True; break
+        out.append(ring)
+    return max(out, key=len)
+# Mismo orden que ZONES en src/lib/data/constants.ts (el índice se guarda en geo-data.json).
+ZONES = ['Ancón', 'Santa Rosa', 'Puente Piedra', 'Carabayllo', 'Comas', 'Los Olivos', 'Independencia',
+         'San Martín de Porres', 'San Juan de Lurigancho', 'Rímac',
+         'Cercado de Lima', 'Breña', 'Jesús María', 'Pueblo Libre', 'Magdalena del Mar', 'San Miguel',
+         'Callao', 'Bellavista', 'Carmen de la Legua', 'La Perla', 'La Punta', 'Ventanilla', 'Mi Perú']
+OSM_NAME = {'Lima': 'Cercado de Lima', 'Carmen de La Legua-Reynoso': 'Carmen de la Legua'}
+districts = {}
+for r in DIS['elements']:
+    nm = OSM_NAME.get(r['tags']['name'], r['tags']['name'])
+    if nm in ZONES:
+        ring = rings(r); h = len(ring) // 2
+        districts[nm] = simplify(ring[:h + 1], 25)[:-1] + simplify(ring[h:], 25)
+def inside(p, poly):
+    x, y, c = p[1], p[0], False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[i - 1]
+        if (a[0] > y) != (b[0] > y) and x < (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) + a[1]: c = not c
+    return c
+
+
+def inside_any(p):
+    return any(inside(p, poly) for poly in districts.values())
+# Solo tramos con algún extremo dentro de la cobertura (descarta Miraflores, Surco, etc.).
+raw_edges = [e for e in raw_edges if inside_any(pos[e[0]]) or inside_any(pos[e[1]])]
 # Mayor componente fuertemente conexa (Kosaraju iterativo).
 out_adj, in_adj = defaultdict(list), defaultdict(list)
 for e in raw_edges:
@@ -102,38 +146,6 @@ for s in reversed(order):
     if best is None or len(members) > len(best): best = members
 keep = set(best)
 
-# Límites de distritos
-def rings(rel):
-    segs = [[(p['lat'], p['lon']) for p in m['geometry']] for m in rel['members'] if m['type'] == 'way' and m.get('role') in ('outer', '') and 'geometry' in m]
-    out = []
-    while segs:
-        ring = segs.pop(0)
-        changed = True
-        while changed and ring[0] != ring[-1]:
-            changed = False
-            for i, s in enumerate(segs):
-                if s[0] == ring[-1]: ring += s[1:]
-                elif s[-1] == ring[-1]: ring += s[::-1][1:]
-                elif s[-1] == ring[0]: ring = s[:-1] + ring
-                elif s[0] == ring[0]: ring = s[::-1][:-1] + ring
-                else: continue
-                segs.pop(i); changed = True; break
-        out.append(ring)
-    return max(out, key=len)
-ZONES = ['Santa Anita', 'Ate', 'La Molina']
-districts = {}
-for r in DIS['elements']:
-    nm = r['tags']['name']
-    if nm in ZONES:
-        ring = rings(r); h = len(ring) // 2
-        districts[nm] = simplify(ring[:h + 1], 15)[:-1] + simplify(ring[h:], 15)
-def inside(p, poly):
-    x, y, c = p[1], p[0], False
-    for i in range(len(poly)):
-        a, b = poly[i], poly[i - 1]
-        if (a[0] > y) != (b[0] > y) and x < (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) + a[1]: c = not c
-    return c
-
 idmap, nodes, zones = {}, [], []
 def vid(n):
     if n not in idmap:
@@ -144,7 +156,7 @@ def vid(n):
         zones.append(z)
     return idmap[n]
 
-LAT0, LNG0 = -12.06, -76.95
+LAT0, LNG0 = -11.95, -77.06
 enc = lambda p: [round((p[0] - LAT0) * 1e5), round((p[1] - LNG0) * 1e5)]
 edges = []
 for u, v, cls, name, L, ow, geom in raw_edges:

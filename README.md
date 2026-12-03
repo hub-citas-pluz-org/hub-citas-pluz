@@ -1,6 +1,6 @@
 # Agentica · Hub de citas
 
-Aplicación web para agendar y seguir las **visitas técnicas de factibilidad** en Santa Anita, Ate y La Molina. Tiene cuatro espacios: Pluz (seguimiento), Contratista (agenda y rutas), Técnico (ruta del día en el celular) y Cliente (enlace único, sin registro).
+Aplicación web para agendar y seguir las **visitas técnicas de factibilidad** en los **23 distritos de la zona de concesión de Pluz en Lima y Callao** (ver más abajo). Tiene cuatro espacios: Pluz (seguimiento), Contratista (agenda y rutas), Técnico (ruta del día en el celular) y Cliente (enlace único, sin registro).
 
 Proyecto académico del **EQUIPO 10 · desafío OPEN LAB - UPC**. No es un canal oficial de Pluz. Contacto: agentica728@gmail.com.
 
@@ -152,3 +152,22 @@ comparten entre pestañas). Para que las citas del QR lleguen a todos los dispos
   → horario con cupo → quién recibe → recordatorios → resumen editable → **código de visita de 4 dígitos**.
 - Enlace personal `#/c/<token>`: cambiar horario, representante, calendario (.ics), ver al técnico en camino, cancelar, **borrar mis datos**.
 - Diagrama y casos borde: [`docs/flujo-cliente.md`](docs/flujo-cliente.md).
+
+## Cobertura: 23 distritos (Lima Norte, Lima Centro y Callao)
+
+| Contratista | Cuadrilla | Zona | Distritos |
+|---|---|---|---|
+| A | 1 | Los Olivos · San Martín de Porres | Los Olivos, San Martín de Porres |
+| A | 2 | Comas · Puente Piedra · Carabayllo | Comas, Puente Piedra, Carabayllo, Ancón, Santa Rosa |
+| A | 3 | San Juan de Lurigancho · Rímac | San Juan de Lurigancho, Rímac, Independencia |
+| B | 1 | Cercado de Lima · Breña | Cercado de Lima, Breña |
+| B | 2 | Pueblo Libre · San Miguel · Jesús María | Pueblo Libre, San Miguel, Jesús María, Magdalena del Mar |
+| B | 3 | Callao · Ventanilla | Callao, Bellavista, Carmen de la Legua, La Perla, La Punta, Ventanilla, Mi Perú |
+
+La cuadrilla de cada visita se asigna sola por cercanía; si su zona está llena, apoya la más cercana
+(≤ 5 km y ≤ 20 min de desvío). Las provincias del Norte Chico (Huaral, Huaura, Barranca, Oyón) quedan
+para una segunda etapa con cuadrillas propias.
+
+La red vial (avenidas y calles principales, 11 378 intersecciones y 15 819 tramos) y los límites de
+los distritos vienen de OpenStreetMap: `tools/overpass-*.q` → `tools/build_graph.py`; las
+direcciones de ejemplo se generan con `tools/build_samples.py`.

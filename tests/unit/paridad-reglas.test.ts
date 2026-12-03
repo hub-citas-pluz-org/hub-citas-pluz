@@ -2,7 +2,7 @@
  * disponibilidad y acciones. Se compara en varias fechas (día hábil, sábado y domingo). */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LINK_BASE, loadLegacy, loadNew, norm, plain } from './helpers/legacy';
-import { CREWS } from '../../src/lib/data/constants';
+import { CREWS, ZONES } from '../../src/lib/data/constants';
 
 const FECHAS = [
   ['miércoles', '2026-12-02T15:00:00Z'],
@@ -49,7 +49,7 @@ describe.each(FECHAS)('Reglas de agenda · %s', (_label, iso) => {
 
   it('agendamiento rápido: mismas opciones sugeridas', () => {
     const { L, N } = setup(iso);
-    for (const z of ['Santa Anita', 'Ate', 'La Molina'] as const) {
+    for (const z of ZONES) {
       for (const entry of N.data.ADDRESS_BOOK[z]) {
         for (const c of [null, 'A', 'B'] as const) {
           expect(plain(N.store.quickOptions({ node: entry[3] }, c))).toEqual(norm(L.store.quickOptions({ node: entry[3] }, c)));
@@ -97,10 +97,10 @@ describe.each(FECHAS)('Reglas de agenda · %s', (_label, iso) => {
       expect(plain(snapshot(N.store.state))).toEqual(norm(snapshot(L.store)));
     }
     // Agendamiento rápido (el token es aleatorio: se iguala antes de comparar).
-    const entry = N.data.ADDRESS_BOOK['Ate'][2];
+    const entry = N.data.ADDRESS_BOOK['Comas'][1];
     const opt = N.store.quickOptions({ node: entry[3] }, null)[0];
     if (opt) {
-      const f = { name: 'Andrea Quispe', phone: '987 654 321', dni: '44556677', zone: 'Ate' as const, address: entry[0], node: entry[3], pt: [entry[1], entry[2]] as [number, number] };
+      const f = { name: 'Andrea Quispe', phone: '987 654 321', dni: '44556677', zone: 'Comas' as const, address: entry[0], node: entry[3], pt: [entry[1], entry[2]] as [number, number] };
       const na = N.store.actions.createQuick(f, opt, 'confirmar');
       const la = L.store.actions.createQuick(f, opt, 'confirmar');
       la.token = na.token;

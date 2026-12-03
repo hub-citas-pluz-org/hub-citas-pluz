@@ -46,7 +46,7 @@ export function Rutas() {
   const cfgSet = (patch: Partial<RouteCfg>) => { store.setRouteCfg(c, patch); setLab({ leg: null }); };
   return (
     <>
-      <PageHead title="Rutas" sub="Mapa real de Santa Anita, Ate y La Molina. El motorizado sale del punto A, visita cada vivienda dentro de su franja y termina en el punto B, por las calles reales y con el tráfico estimado de cada hora." />
+      <PageHead title="Rutas" sub="Mapa real de Lima Norte, Lima Centro y Callao. El motorizado sale del punto A, visita cada vivienda dentro de su franja y termina en el punto B, por las calles reales y con el tráfico estimado de cada hora." />
       <div className="card route-controls">
         <div className="seg seg-inline" role="tablist" aria-label="Vista de rutas">
           <button type="button" role="tab" className={'seg-btn' + (L.view === 'una' ? ' is-on' : '')} aria-selected={L.view === 'una'} onClick={() => { setLab({ view: 'una', leg: null }); setUi({ mapFull: null }); }}><Icon name="route" />Una cuadrilla</button>
@@ -300,7 +300,7 @@ function Method({ ms, n }: { ms: number; n: number }) {
     <details className="card method">
       <summary><Icon name="info" />Cómo funciona el sistema de rutas</summary>
       <ul className="small">
-        <li><strong>Calles reales:</strong> {data.graph.nodes.length.toLocaleString('es-PE')} intersecciones y {data.graph.edges.length.toLocaleString('es-PE')} tramos de Santa Anita, Ate y La Molina tomados de OpenStreetMap, con nombre, tipo de vía y sentido de circulación (se respetan las calles de un solo sentido).</li>
+        <li><strong>Calles reales:</strong> {data.graph.nodes.length.toLocaleString('es-PE')} intersecciones y {data.graph.edges.length.toLocaleString('es-PE')} tramos de las avenidas y calles principales de los 23 distritos de cobertura tomados de OpenStreetMap, con nombre, tipo de vía y sentido de circulación (se respetan las calles de un solo sentido).</li>
         <li><strong>Tráfico:</strong> el tiempo de cada tramo es su tiempo a flujo libre multiplicado por un factor que cambia con la hora (horas punta 7:00–9:00 y 17:30–19:30, y mediodía), el tipo de vía (las avenidas se congestionan más que las calles) y eventos como lluvia, obras o accidentes.</li>
         <li><strong>Camino más rápido entre dos puntos:</strong> Dijkstra dependiente del tiempo; cada tramo se evalúa a la hora en que el motorizado pasa por él.</li>
         <li><strong>Rutas alternativas:</strong> tras encontrar la más rápida se encarecen sus tramos y se vuelve a buscar; se descartan las que repiten más del 72 % del recorrido.</li>

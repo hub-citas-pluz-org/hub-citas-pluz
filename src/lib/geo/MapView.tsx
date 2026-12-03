@@ -142,7 +142,7 @@ export function MapView({ D, R, sig, draw, height = '520px', label = 'Mapa', whe
     const map = new maplibregl.Map({
       container: box.current,
       style: currentBase === 'satelite' ? satelliteStyle() : STYLE_URL,
-      center: [-76.945, -12.058],
+      center: [-77.06, -11.98],
       zoom: 12.5,
       scrollZoom: wheel,
       attributionControl: { compact: true, customAttribution: currentBase === 'mapa' ? ATTR_VEC : undefined },

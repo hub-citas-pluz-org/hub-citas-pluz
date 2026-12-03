@@ -11,7 +11,7 @@ flowchart TD
   F --> F1{¿Correcto?}
   F1 -- No, 3 intentos --> F2[Bloqueo 15 min]
   F1 -- Sí --> G[Dirección + pin en el mapa / GPS]
-  G --> G1{¿Dentro de Santa Anita, Ate o La Molina?}
+  G --> G1{¿Dentro de los 23 distritos de cobertura?}
   G1 -- No --> G2[Fuera de cobertura: corregir ubicación]
   G1 -- Sí --> H[Horarios con cupo en 3 días hábiles]
   H --> I[Quién recibe al técnico] --> J[Recordatorios: chat, calendario, push]
@@ -32,7 +32,7 @@ flowchart TD
 | Ya tiene una cita abierta | Se le lleva a su enlace personal (no se duplica) |
 | Código SMS incorrecto 3 veces | Bloqueo de 15 minutos |
 | Código vencido (10 min) | Pide uno nuevo (reenvío disponible a los 30 s) |
-| Pin fuera de los 3 distritos | "Fuera de cobertura", puede corregir |
+| Pin fuera de los 23 distritos | "Fuera de cobertura", puede corregir |
 | Pin a más de 300 m de su GPS | Se guarda con "Dirección por validar" para Pluz |
 | No hay cupos | Mensaje para intentar más tarde |
 | Cierra la página a mitad | Evento "abandono" en el paso en que estaba |

@@ -1,0 +1,700 @@
+{
+ "book": {
+  "Ancón": [
+   [
+    "Calle Trujillo 754",
+    -11.73194,
+    -77.13753
+   ],
+   [
+    "Av. Marañon 1148",
+    -11.73108,
+    -77.14455
+   ]
+  ],
+  "Santa Rosa": [
+   [
+    "Av. Principal 1910",
+    -11.79527,
+    -77.1674
+   ],
+   [
+    "Av. Playa Hondeable 1932",
+    -11.82061,
+    -77.16482
+   ]
+  ],
+  "Puente Piedra": [
+   [
+    "Av. Rosa Luz 1372",
+    -11.88206,
+    -77.07183
+   ],
+   [
+    "Av. Saenz Peña 961",
+    -11.86791,
+    -77.07465
+   ]
+  ],
+  "Carabayllo": [
+   [
+    "Av. Camino Real 1825",
+    -11.86937,
+    -77.03016
+   ],
+   [
+    "Calle 5 1638",
+    -11.84256,
+    -77.0501
+   ]
+  ],
+  "Comas": [
+   [
+    "Av. 22 de Agosto 1301",
+    -11.9462,
+    -77.06027
+   ],
+   [
+    "Av. 22 de Agosto 591",
+    -11.94517,
+    -77.06646
+   ]
+  ],
+  "Los Olivos": [
+   [
+    "Av. Angélica Gamarra 1357",
+    -12.00531,
+    -77.06803
+   ],
+   [
+    "Av. Los Jazmines 326",
+    -11.98022,
+    -77.07805
+   ]
+  ],
+  "Independencia": [
+   [
+    "María Parado de Bellido 1772",
+    -11.99603,
+    -77.05504
+   ],
+   [
+    "Los Aravicus 1020",
+    -11.98775,
+    -77.05705
+   ]
+  ],
+  "San Martín de Porres": [
+   [
+    "Av. Alcides Vigo 1768",
+    -12.00421,
+    -77.09487
+   ],
+   [
+    "Av. Canta Callao 1491",
+    -11.98731,
+    -77.10374
+   ]
+  ],
+  "San Juan de Lurigancho": [
+   [
+    "Av. 13 de Enero 530",
+    -12.0038,
+    -77.00242
+   ],
+   [
+    "Av. Canto Grande 615",
+    -11.97978,
+    -77.01168
+   ]
+  ],
+  "Rímac": [
+   [
+    "Av. 9 de Octubre 830",
+    -12.04199,
+    -77.02143
+   ],
+   [
+    "Av. Domingo Angulo 1627",
+    -12.03252,
+    -77.02727
+   ]
+  ],
+  "Cercado de Lima": [
+   [
+    "Jr. Rufino Torrico 1406",
+    -12.04949,
+    -77.03805
+   ],
+   [
+    "Jr. Cangallo 1580",
+    -12.05145,
+    -77.02113
+   ]
+  ],
+  "Breña": [
+   [
+    "Av. 28 de Julio 283",
+    -12.06527,
+    -77.04566
+   ],
+   [
+    "Jr. Loreto 1201",
+    -12.06352,
+    -77.05312
+   ]
+  ],
+  "Jesús María": [
+   [
+    "Av. Eduardo Avaroa 689",
+    -12.08812,
+    -77.05063
+   ],
+   [
+    "Av. de la Peruanidad 388",
+    -12.06492,
+    -77.03924
+   ]
+  ],
+  "Pueblo Libre": [
+   [
+    "Av. Santa Gertrudis 1541",
+    -12.06792,
+    -77.0736
+   ],
+   [
+    "Av. Simón Bolivar 1282",
+    -12.07218,
+    -77.06881
+   ]
+  ],
+  "Magdalena del Mar": [
+   [
+    "Jr. Miguel Grau 150",
+    -12.09226,
+    -77.07422
+   ],
+   [
+    "Av. Brasil 844",
+    -12.09485,
+    -77.07023
+   ]
+  ],
+  "San Miguel": [
+   [
+    "Av. Mariano Cornejo 964",
+    -12.06849,
+    -77.0779
+   ],
+   [
+    "Calle Los Tulipanes 916",
+    -12.06426,
+    -77.07832
+   ]
+  ],
+  "Callao": [
+   [
+    "Av. Carlos Alberto Izaguirre 1299",
+    -11.98715,
+    -77.11607
+   ],
+   [
+    "Av. Perú 1120",
+    -12.02972,
+    -77.09529
+   ]
+  ],
+  "Bellavista": [
+   [
+    "Av. Elmer Faucett 338",
+    -12.05568,
+    -77.09765
+   ],
+   [
+    "Av. República de Venezuela 1137",
+    -12.06241,
+    -77.09725
+   ]
+  ],
+  "Carmen de la Legua": [
+   [
+    "Av. 12 de Octubre 915",
+    -12.03831,
+    -77.09115
+   ],
+   [
+    "Av. 28 de Julio 1829",
+    -12.04577,
+    -77.09791
+   ]
+  ],
+  "La Perla": [
+   [
+    "Av. de los Insurgentes 1255",
+    -12.07187,
+    -77.10499
+   ],
+   [
+    "Av. de La Marina 1081",
+    -12.06808,
+    -77.11506
+   ]
+  ],
+  "La Punta": [
+   [
+    "Av. Agustín Gamarra 1160",
+    -12.06736,
+    -77.15806
+   ],
+   [
+    "Av. Almirante Miguel Grau 1278",
+    -12.07275,
+    -77.16364
+   ]
+  ],
+  "Ventanilla": [
+   [
+    "Av. Los Cedros 1668",
+    -11.83517,
+    -77.13552
+   ],
+   [
+    "Av. Bolivia 1775",
+    -11.83801,
+    -77.12392
+   ]
+  ],
+  "Mi Perú": [
+   [
+    "Av. Cuzco 1543",
+    -11.85432,
+    -77.12079
+   ],
+   [
+    "Av. Tumbes 1916",
+    -11.85175,
+    -77.12181
+   ]
+  ]
+ },
+ "lab": [
+  [
+   "Av. Tomás Valle 310",
+   -12.01211,
+   -77.07513,
+   "San Martín de Porres"
+  ],
+  [
+   "Av. Panamericana Norte 1374",
+   -12.00411,
+   -77.0622,
+   "Los Olivos"
+  ],
+  [
+   "Av. Los Olivos 1062",
+   -11.98518,
+   -77.09404,
+   "San Martín de Porres"
+  ],
+  [
+   "Calle Los Pinos 1087",
+   -11.97877,
+   -77.09171,
+   "San Martín de Porres"
+  ],
+  [
+   "Av. Tomás Valle 1840",
+   -12.00985,
+   -77.06665,
+   "San Martín de Porres"
+  ],
+  [
+   "Av. Río Marañon 1383",
+   -11.97178,
+   -77.07604,
+   "Los Olivos"
+  ],
+  [
+   "Av. Universitaria 1035",
+   -12.00605,
+   -77.08279,
+   "San Martín de Porres"
+  ],
+  [
+   "Av. Santiago Antúnez de Mayolo 1061",
+   -11.99567,
+   -77.08087,
+   "Los Olivos"
+  ],
+  [
+   "Av. Gerrado Unger 614",
+   -11.97662,
+   -77.06025,
+   "Los Olivos"
+  ],
+  [
+   "Av. Carlos Alberto Izaguirre 923",
+   -11.98988,
+   -77.06467,
+   "Los Olivos"
+  ],
+  [
+   "Av. Indoamerica 1222",
+   -11.98644,
+   -77.05306,
+   "Independencia"
+  ],
+  [
+   "Av. Los Alisos 1530",
+   -11.98388,
+   -77.07203,
+   "Los Olivos"
+  ]
+ ],
+ "seed": [
+  {
+   "n": "1041",
+   "zone": "San Martín de Porres",
+   "address": "Av. Los Alisos 1748",
+   "pt": [
+    -11.98323,
+    -77.05877
+   ]
+  },
+  {
+   "n": "1042",
+   "zone": "San Martín de Porres",
+   "address": "Av. 12 de Octubre 986",
+   "pt": [
+    -12.00956,
+    -77.08769
+   ]
+  },
+  {
+   "n": "1043",
+   "zone": "Jesús María",
+   "address": "Av. Brasil 702",
+   "pt": [
+    -12.08549,
+    -77.06224
+   ]
+  },
+  {
+   "n": "1044",
+   "zone": "San Martín de Porres",
+   "address": "Av. Germán Aguirre 118",
+   "pt": [
+    -12.01137,
+    -77.07027
+   ]
+  },
+  {
+   "n": "1045",
+   "zone": "San Martín de Porres",
+   "address": "Av. Los Olivos 406",
+   "pt": [
+    -11.98857,
+    -77.08106
+   ]
+  },
+  {
+   "n": "1046",
+   "zone": "Bellavista",
+   "address": "Av. Alfredo Palacios 1906",
+   "pt": [
+    -12.05833,
+    -77.12159
+   ]
+  },
+  {
+   "n": "1047",
+   "zone": "Cercado de Lima",
+   "address": "Av. Tacna 1038",
+   "pt": [
+    -12.04544,
+    -77.03694
+   ]
+  },
+  {
+   "n": "1048",
+   "zone": "Callao",
+   "address": "Av. República de Argentina 1170",
+   "pt": [
+    -12.05003,
+    -77.11719
+   ]
+  },
+  {
+   "n": "1049",
+   "zone": "Los Olivos",
+   "address": "Av. Los Alisos 837",
+   "pt": [
+    -11.98439,
+    -77.06762
+   ]
+  },
+  {
+   "n": "1050",
+   "zone": "San Martín de Porres",
+   "address": "Av. El Pacífico 632",
+   "pt": [
+    -11.99632,
+    -77.06258
+   ]
+  },
+  {
+   "n": "1051",
+   "zone": "Los Olivos",
+   "address": "Av. Los Alisos 1055",
+   "pt": [
+    -11.98265,
+    -77.08389
+   ]
+  },
+  {
+   "n": "1052",
+   "zone": "Comas",
+   "address": "Av. Gerardo Unger 1670",
+   "pt": [
+    -11.94046,
+    -77.06718
+   ]
+  },
+  {
+   "n": "1053",
+   "zone": "Comas",
+   "address": "Av. Universitaria 1754",
+   "pt": [
+    -11.93115,
+    -77.0544
+   ]
+  },
+  {
+   "n": "1054",
+   "zone": "Comas",
+   "address": "Av. Francisco Bolognesi 1242",
+   "pt": [
+    -11.92075,
+    -77.04186
+   ]
+  },
+  {
+   "n": "1055",
+   "zone": "Comas",
+   "address": "Av. Universitaria 1958",
+   "pt": [
+    -11.94237,
+    -77.06057
+   ]
+  },
+  {
+   "n": "1056",
+   "zone": "San Juan de Lurigancho",
+   "address": "Jr. Piedra Luna 1802",
+   "pt": [
+    -11.99077,
+    -77.00346
+   ]
+  },
+  {
+   "n": "1057",
+   "zone": "San Juan de Lurigancho",
+   "address": "Av. Próceres de la Independencia 748",
+   "pt": [
+    -12.01314,
+    -77.00215
+   ]
+  },
+  {
+   "n": "1058",
+   "zone": "San Juan de Lurigancho",
+   "address": "Av. Los Postes Oeste 1977",
+   "pt": [
+    -11.99778,
+    -77.01121
+   ]
+  },
+  {
+   "n": "1059",
+   "zone": "San Juan de Lurigancho",
+   "address": "Jr. Las Marticarias 301",
+   "pt": [
+    -12.00462,
+    -77.01412
+   ]
+  },
+  {
+   "n": "1060",
+   "zone": "Cercado de Lima",
+   "address": "Jr. Madre de Dios 1511",
+   "pt": [
+    -12.06962,
+    -77.03458
+   ]
+  },
+  {
+   "n": "1061",
+   "zone": "Cercado de Lima",
+   "address": "Jr. Sandía 630",
+   "pt": [
+    -12.05513,
+    -77.03099
+   ]
+  },
+  {
+   "n": "1062",
+   "zone": "Cercado de Lima",
+   "address": "Av. Abancay 1988",
+   "pt": [
+    -12.04973,
+    -77.0278
+   ]
+  },
+  {
+   "n": "1063",
+   "zone": "Cercado de Lima",
+   "address": "Av. Alfonso Ugarte 971",
+   "pt": [
+    -12.04049,
+    -77.04315
+   ]
+  },
+  {
+   "n": "1064",
+   "zone": "Pueblo Libre",
+   "address": "Av. Manuel Cipriano Dulanto 1590",
+   "pt": [
+    -12.07565,
+    -77.07625
+   ]
+  },
+  {
+   "n": "1065",
+   "zone": "Magdalena del Mar",
+   "address": "Plaza Independencia 231",
+   "pt": [
+    -12.09068,
+    -77.07004
+   ]
+  },
+  {
+   "n": "1066",
+   "zone": "San Miguel",
+   "address": "Jr. Prolongación Ayacucho 645",
+   "pt": [
+    -12.08522,
+    -77.07531
+   ]
+  },
+  {
+   "n": "1067",
+   "zone": "Callao",
+   "address": "Jr. El Sol 858",
+   "pt": [
+    -12.04934,
+    -77.10924
+   ]
+  },
+  {
+   "n": "1068",
+   "zone": "Bellavista",
+   "address": "Jr. Colina 498",
+   "pt": [
+    -12.06557,
+    -77.12115
+   ]
+  },
+  {
+   "n": "1069",
+   "zone": "Bellavista",
+   "address": "Av. del Pescador 1854",
+   "pt": [
+    -12.05688,
+    -77.10749
+   ]
+  },
+  {
+   "n": "1070",
+   "zone": "Callao",
+   "address": "Av. Comandante Pérez Salmón 399",
+   "pt": [
+    -12.05357,
+    -77.11482
+   ]
+  },
+  {
+   "n": "1071",
+   "zone": "La Perla",
+   "address": "Av. Víctor Raúl Haya de la Torre 1976",
+   "pt": [
+    -12.06354,
+    -77.10856
+   ]
+  },
+  {
+   "n": "1072",
+   "zone": "San Martín de Porres",
+   "address": "Av. El Pacífico 288",
+   "pt": [
+    -11.99525,
+    -77.05873
+   ]
+  },
+  {
+   "n": "1073",
+   "zone": "San Martín de Porres",
+   "address": "Av. Francisco Bolognesi 1024",
+   "pt": [
+    -12.00384,
+    -77.05793
+   ]
+  },
+  {
+   "n": "1074",
+   "zone": "Los Olivos",
+   "address": "Jr. Pariahuanca 1349",
+   "pt": [
+    -11.97972,
+    -77.07439
+   ]
+  }
+ ],
+ "places": {
+  "baseA": {
+   "label": "Base Contratista A",
+   "address": "Av. Carlos Alberto Izaguirre",
+   "zone": "Los Olivos",
+   "pt": [
+    -11.99106,
+    -77.0715
+   ]
+  },
+  "baseB": {
+   "label": "Base Contratista B",
+   "address": "Av. Comandante Pérez Salmón",
+   "zone": "Callao",
+   "pt": [
+    -12.05344,
+    -77.11284
+   ]
+  },
+  "sedeAte": {
+   "label": "Sede Pluz San Miguel",
+   "address": "Av. de La Marina",
+   "zone": "San Miguel",
+   "pt": [
+    -12.0778,
+    -77.08297
+   ]
+  },
+  "almacen": {
+   "label": "Almacén Independencia",
+   "address": "Av. Túpac Amaru",
+   "zone": "Independencia",
+   "pt": [
+    -11.9934,
+    -77.05449
+   ]
+  }
+ }
+}

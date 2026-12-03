@@ -31,7 +31,7 @@ export interface QuickState {
   created: string | null;
   errors: Partial<Record<'name' | 'phone' | 'dni', string>>;
 }
-export const EMPTY_QUICK: QuickState = { form: { name: '', phone: '', dni: '', zone: 'Ate', address: '0', contractor: '' }, results: null, sel: 0, created: null, errors: {} };
+export const EMPTY_QUICK: QuickState = { form: { name: '', phone: '', dni: '', zone: 'Los Olivos', address: '0', contractor: '' }, results: null, sel: 0, created: null, errors: {} };
 
 export interface UiState {
   pluzPage: string;

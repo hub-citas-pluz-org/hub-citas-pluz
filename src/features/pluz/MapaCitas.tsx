@@ -28,7 +28,7 @@ export function MapaCitas() {
       </div>
       <section className={'card map-card' + (full ? ' is-full' : '')}>
         <div className="map-head">
-          <h2 className="card-title"><Icon name="map" />Santa Anita, Ate y La Molina</h2>
+          <h2 className="card-title"><Icon name="map" />Lima Norte, Lima Centro y Callao</h2>
           <Button size="sm" icon={full ? 'x' : 'expand'} onClick={() => setUi({ mapFull: full ? null : 'pluz' })}>{full ? 'Salir de pantalla completa' : 'Pantalla completa'}</Button>
         </div>
         <MapView D={data} R={routing} height={full ? 'calc(100vh - 150px)' : '68vh'} label="Mapa de citas" sig={'pluz|' + day + '|' + list.length}

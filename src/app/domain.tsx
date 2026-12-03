@@ -29,6 +29,10 @@ export interface Hub {
 }
 
 const SEED_KEY = 'hubcitas:semilla';
+/* Versión de la cobertura geográfica: si cambia la red vial, los datos guardados con la red
+ * anterior (otros distritos e intersecciones) se descartan y se cargan los de ejemplo nuevos. */
+const DATA_VERSION = 'cobertura-23-distritos';
+const VERSION_KEY = 'hubcitas:version';
 const linkBase = () => location.origin + location.pathname + '#/c/';
 
 /* Crea un estado con las 34 citas de ejemplo (fechas relativas a hoy). */
@@ -49,6 +53,14 @@ async function build(scope: Scope): Promise<Hub> {
   if (backend.kind === 'local') {
     // Modo local: todo vive en este navegador. Las citas de ejemplo se renuevan cada día si
     // todavía no hay solicitudes reales registradas.
+    let stale = false;
+    try { stale = localStorage.getItem(VERSION_KEY) !== DATA_VERSION; } catch { /* nada */ }
+    if (stale) {
+      try {
+        ['hubcitas:citas', 'hubcitas:config', 'hubcitas:incidentes', SEED_KEY].forEach((k) => localStorage.removeItem(k));
+        localStorage.setItem(VERSION_KEY, DATA_VERSION);
+      } catch { /* nada */ }
+    }
     const d = await backend.loadStaff();
     let seedDay: string | null = null;
     try { seedDay = localStorage.getItem(SEED_KEY); } catch { /* nada */ }

@@ -19,7 +19,8 @@ export const GREY = '#9AA0A6';
 export const GREY_DARK = '#70757A';
 export const CREW_COLORS = ['#1A73E8', '#9334E6', '#E8710A'];
 export const altColor = (i: number, sel: number) => (i === sel ? BLUE : GREY);
-const ZONE_LABEL: Record<string, LatLng> = { 'Santa Anita': [-12.0545, -76.9855], 'Ate': [-12.0195, -76.9555], 'La Molina': [-12.0975, -76.9235] };
+/* Posición de la etiqueta de cada distrito: centro de su contorno. */
+const centroid = (pts: LatLng[]): LatLng => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
 
 /* MapLibre usa [lng, lat]; el resto del sistema usa [lat, lng]. */
 const xy = (p: LatLng): [number, number] => [p[1], p[0]];
@@ -51,7 +52,7 @@ export class DrawCtx {
   districts() {
     for (const [name, pts] of Object.entries(this.D.graph.districts)) {
       this.fills.push({ ring: pts, color: '#162D59', fillOpacity: 0.035, lineOpacity: 0.55, width: 2, dash: true });
-      this.label(ZONE_LABEL[name], `<span>${esc(name)}</span>`, 'zone-tag');
+      this.label(centroid(pts), `<span>${esc(name)}</span>`, 'zone-tag');
     }
   }
   districtBounds() {

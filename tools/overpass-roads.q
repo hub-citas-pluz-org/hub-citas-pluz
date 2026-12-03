@@ -1,0 +1,1 @@
+[out:json][timeout:300];way["highway"~"^(trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link)$"](-12.11,-77.20,-11.72,-76.89);(._;>;);out;

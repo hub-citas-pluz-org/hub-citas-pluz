@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Icon, iconSvg } from '../../components/ui/Icon';
 import { Logo } from '../../components/ui/Logo';
 import { toast } from '../../components/ui/Toast';
-import type { Zone } from '../../lib/data/constants';
+import { CONTRACTOR_OF, ZONES, type Zone } from '../../lib/data/constants';
 import { MapView } from '../../lib/geo/MapView';
 import { createFunnel } from '../../lib/notifications/funnel';
 import { downloadIcs } from '../../lib/notifications/ics';
@@ -71,9 +71,11 @@ export default function Registro({ origin, campaign }: { origin: 'qr' | 'link'; 
   const options = useMemo(() => {
     if (!f.pin) return [];
     const node = data.graph.snap(f.pin[0], f.pin[1]);
-    return store.quickOptions({ node }, null);
+    // Cada distrito lo atiende un contratista; si no tiene cupo, se ofrecen los del otro.
+    const own = f.zone ? store.quickOptions({ node }, CONTRACTOR_OF[f.zone]) : [];
+    return own.length ? own : store.quickOptions({ node }, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f.pin, store.state.version]);
+  }, [f.pin, f.zone, store.state.version]);
 
   /* ---------- Pasos ---------- */
   function submitName(e: FormEvent) {
@@ -262,7 +264,7 @@ export default function Registro({ origin, campaign }: { origin: 'qr' | 'link'; 
               </>
             ) : reached('otp') ? <Me>Código verificado ✓</Me> : null}
 
-            {reached('otp') ? <Bot><p>¿Dónde es la visita? Escribe la <strong>dirección</strong> y marca el predio en el mapa (toca el mapa o usa tu ubicación).</p><p className="small muted">Atendemos Santa Anita, Ate y La Molina.</p></Bot> : null}
+            {reached('otp') ? <Bot><p>¿Dónde es la visita? Escribe la <strong>dirección</strong> y marca el predio en el mapa (toca el mapa o usa tu ubicación).</p><p className="small muted">Atendemos {ZONES.length} distritos de Lima Norte, Lima Centro y Callao.</p></Bot> : null}
             {step === 'address' ? (
               <div className="reg-card">
                 <div className="mini-map">
@@ -277,7 +279,7 @@ export default function Registro({ origin, campaign }: { origin: 'qr' | 'link'; 
 
             {step === 'fuera' ? (
               <Bot>
-                <p>Lo sentimos: por ahora solo atendemos <strong>Santa Anita, Ate y La Molina</strong>. Tu dirección está fuera de la zona de cobertura.</p>
+                <p>Lo sentimos: tu dirección está fuera de la zona de cobertura. Atendemos: <strong>{ZONES.join(', ')}</strong>.</p>
                 <Button icon="pin" onClick={() => setStep('address')}>Corregir la ubicación</Button>
               </Bot>
             ) : null}

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 test('el cliente agenda su visita desde el QR', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
-  await context.setGeolocation({ latitude: -12.045, longitude: -76.97 });
+  await context.setGeolocation({ latitude: -11.99, longitude: -77.07 });
   await page.goto('./#/agendar?src=qr&campana=jurado');
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByText('Para agendar necesitamos tu autorización.')).toBeVisible();
