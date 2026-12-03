@@ -1,7 +1,7 @@
-"""Construye js/geo-data.js a partir de datos de OpenStreetMap (Overpass).
+"""Construye src/lib/data/geo-data.json a partir de datos de OpenStreetMap (Overpass).
 
 Uso:
-  python3 tools/build_graph.py roads.json districts.json js/geo-data.js
+  python3 tools/build_graph.py roads.json districts.json src/lib/data/geo-data.json
 
 roads.json: vías (trunk, primary, secondary, tertiary y calles residenciales con nombre)
             del recuadro -12.100,-76.995,-12.018,-76.900 (Santa Anita, Ate y La Molina).
@@ -163,6 +163,6 @@ data = {
     'districts': {k: [c for p in v for c in enc(p)] for k, v in districts.items()}
 }
 with open(out_path, 'w') as f:
-    f.write('/* Red vial real (simplificada) de Santa Anita, Ate y La Molina.\n * Generado con tools/build_graph.py. Datos © colaboradores de OpenStreetMap (ODbL). */\n')
-    f.write('window.HubGeo=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    # JSON compacto que carga la aplicación (src/lib/data/geo-data.json).
+    f.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
 print('nodos', len(nodes), 'tramos', len(edges), 'nombres', len(names), 'zonas', {z: zones.count(i) for i, z in enumerate(ZONES)})

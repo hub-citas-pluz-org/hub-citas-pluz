@@ -1,0 +1,5 @@
+/* Hub de citas · Entrada de estilos: Tailwind + tokens de diseño + estilos de componentes. */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./app.css";
+@import "./extra.css";
