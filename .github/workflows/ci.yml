@@ -1,0 +1,47 @@
+# Pruebas automáticas: se ejecutan en cada Pull Request y en cada push a v2 o main.
+# Solo compila y prueba; NO publica el sitio (el despliegue está en docs/despliegue/).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [v2, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Revisar estilo del código
+        run: npm run lint
+      - name: Pruebas unitarias (incluye paridad del motor y las reglas)
+        run: npm test
+      - name: Compilar
+        run: npm run build
+      - name: Instalar navegador para las pruebas de punta a punta
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de punta a punta (1440 px y 390 px)
+        run: npx playwright test --trace off
+      - name: Guardar el informe si fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-playwright
+          path: playwright-report
+          retention-days: 7
