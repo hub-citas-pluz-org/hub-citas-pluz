@@ -4,6 +4,8 @@ import { useEffect, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { Logo } from '../components/ui/Logo';
 import { UserMenu } from '../components/ui/UserMenu';
+import { obtenerApi } from '../lib/api';
+import { cerrarHubs } from './domain';
 import { useSession } from './session';
 import { resetUi, setUi, useUi } from './ui-state';
 
@@ -11,7 +13,10 @@ export interface NavItem { key: string; label: string; icon: IconName; badge?: n
 
 export function useLogout() {
   const logout = useSession((s) => s.logout);
-  return () => { resetUi(); logout(); };
+  return () => {
+    resetUi(); logout(); cerrarHubs();
+    void obtenerApi().then((api) => api.cerrarSesion()).catch(() => undefined);
+  };
 }
 
 export function Shell({ items, current, onGo, space, children }: { items: NavItem[]; current: string; onGo: (k: string) => void; space: string; children: ReactNode }) {

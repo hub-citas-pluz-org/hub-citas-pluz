@@ -80,4 +80,4 @@ L.push("select setval('public.solicitudes_numero', greatest((select max(substr(i
 L.push("select set_config('hub.sin_validar', 'off', true);");
 L.push('commit;');
 writeFileSync(salida, L.join('\n') + '\n');
-console.log(`Semilla del ${fecha}: ${st.appts.length} solicitudes → ${salida}`);
+console.warn(`Semilla del ${fecha}: ${st.appts.length} solicitudes → ${salida}`);

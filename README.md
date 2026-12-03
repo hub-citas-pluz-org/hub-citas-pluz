@@ -4,7 +4,7 @@ Aplicación web para agendar y seguir las **visitas técnicas de factibilidad** 
 
 Proyecto académico del **EQUIPO 10 · desafío OPEN LAB - UPC**. No es un canal oficial de Pluz. Contacto: agentica728@gmail.com.
 
-> Estado: **fase 1 de 6** (base técnica). Los datos aún viven en la memoria del navegador: al recargar la página se reinician. La base de datos real llega en la fase 2.
+> Estado: **fase 2 de 6** (base de datos). La base de datos de Supabase está lista (tablas, reglas, permisos por rol, DNI cifrado y tiempo real). Mientras no se configure, la app funciona en **modo en memoria**, con las mismas reglas y permisos, y sincroniza las pestañas abiertas. Al cerrar todas las pestañas, vuelve a las citas inventadas. Guía: [`docs/supabase.md`](docs/supabase.md).
 
 ## Tecnología
 
@@ -14,6 +14,7 @@ Proyecto académico del **EQUIPO 10 · desafío OPEN LAB - UPC**. No es un canal
 | Estilos | Tailwind CSS 4, letra Inter, componentes accesibles de Radix |
 | Mapas | MapLibre GL + OpenFreeMap (sin clave), botón Mapa / Satélite |
 | Rutas | Motor propio sobre la red vial de OpenStreetMap, en un Web Worker |
+| Datos | Supabase (PostgreSQL, Auth, Realtime, Vault) o modo en memoria sin claves |
 | Pruebas | Vitest (unitarias y de paridad) y Playwright (punta a punta) |
 | Automatización | GitHub Actions: compila y prueba cada Pull Request |
 
@@ -43,10 +44,13 @@ Otros comandos:
 | `npm run build` | Genera la versión final en `dist/` |
 | `npm run e2e` | Pruebas de punta a punta en 1440 px y 390 px |
 | `npm run screenshots` | Regenera las capturas de `docs/capturas/` |
+| `npm run test:db` | Pruebas de la base de datos (necesita un PostgreSQL de prueba, ver `docs/supabase.md`) |
+| `npm run semilla` | Genera `supabase/seed.sql` con las 34 citas inventadas y fechas de hoy |
+| `npm run supabase:aplicar` | Aplica las migraciones a Supabase (necesita el token, ver la guía) |
 
 ## Cuentas de prueba
 
-Solo para probar mientras no exista la base de datos (fase 2). Contraseña de todas: `Prueba2026!`
+En **modo en memoria** la contraseña de todas es `Prueba2026!`. Con Supabase, los mismos correos con la contraseña que elija el dueño del proyecto (nunca se publica).
 
 | Rol | Usuario |
 |---|---|
@@ -61,10 +65,12 @@ Enlace de cliente de ejemplo: `#/c/c8Kx2Q`. Las 34 citas, nombres, teléfonos y 
 
 | Rol | Pantallas | Datos |
 |---|---|---|
-| **Pluz** | Resumen, Citas, Mapa de citas, Alertas, Simulador de cliente, Agendamiento rápido | Todo; el DNI aparece marcado «Solo visible para Pluz» |
-| **Contratista** | Agenda, Cambios, Cuadrillas, Rutas | Nombre, teléfono, dirección, franja y estado. **Nunca el DNI** |
-| **Técnico** | Ruta de hoy (lista y mapa), detalle, cómo llegar | Su ruta. **Nunca el DNI** |
-| **Cliente** | `#/c/<token>` | Su cita: confirmar, cambiar horario, representante o cancelar |
+| **Pluz** | Resumen, Citas, Mapa de citas, Alertas, Simulador de cliente, Agendamiento rápido | Todas las solicitudes. DNI enmascarado (`****1234`); «Ver DNI» lo muestra 30 s y queda registrado |
+| **Contratista** | Agenda, Cambios, Cuadrillas, Rutas | Solo su empresa: nombre, celular parcial (`9** *** 601`), dirección, franja y estado. **Nunca el DNI** |
+| **Técnico** | Ruta de hoy (lista y mapa), detalle, cómo llegar | Solo su cuadrilla y el día de hoy, con el celular completo para llamar. **Nunca el DNI** |
+| **Cliente** | `#/c/<token>` | Solo su cita: confirmar, cambiar horario, representante o cancelar |
+
+Estos permisos los aplica el **servidor** (Row Level Security y funciones de Supabase), no solo la pantalla: aunque alguien consulte la base directamente, no recibe lo que su rol no puede ver.
 
 ## Reglas de agenda (se conservan sin cambios)
 
@@ -72,6 +78,7 @@ Enlace de cliente de ejemplo: `#/c/c8Kx2Q`. Las 34 citas, nombres, teléfonos y 
 - La visita va del **día 1 al 3** desde la solicitud. El **día 4** solo si cabe en una ruta ya programada, sin retrasar a nadie y con un desvío de 25 min como máximo.
 - Capacidad: 2 visitas por cuadrilla y franja, 5 por cuadrilla y día.
 - Cada cuadrilla atiende una zona. Si está llena, apoya la cuadrilla **más cercana** (zona a 5 km o menos y desvío de 20 min o menos). Si ninguna puede, la cita aparece en Alertas.
+- Estados permitidos: `src/lib/rules/transitions.ts` (la base de datos aplica la misma tabla y rechaza cualquier otro cambio, venga de donde venga).
 
 Las pruebas `tests/unit/paridad-*.test.ts` ejecutan el código anterior (`tests/legacy/`) y el nuevo con los mismos datos, en cuatro fechas distintas, y comprueban que den exactamente el mismo resultado.
 
@@ -101,13 +108,17 @@ src/components/     botones, chips, ventanas, logo y piezas de dominio
 src/features/       pantallas de pluz, contratista, tecnico y cliente
 src/lib/data/       red vial, calendario, constantes y citas iniciales
 src/lib/routing/    motor de rutas y Web Worker
-src/lib/rules/      reglas de agenda y acciones (estado compartido)
+src/lib/rules/      reglas de agenda, estados y acciones (estado compartido)
+src/lib/api/        capa de datos: Supabase o modo en memoria
 src/lib/geo/        mapas con MapLibre
 src/styles/         colores, tipografía y estilos
 tests/unit/         Vitest (paridad, reglas, contraste)
-tests/e2e/          Playwright (humo y capturas)
+tests/e2e/          Playwright (humo, tiempo real y capturas)
+tests/db/           pruebas de la base de datos (PostgreSQL 16)
+supabase/           migraciones y configuración de Supabase
+scripts/            aplicar migraciones con la API de Supabase
 tests/legacy/       código anterior, solo para las pruebas de paridad
-tools/              generador de la red vial
+tools/              generador de la red vial y de la semilla
 docs/               capturas y despliegue
 ```
 
@@ -118,7 +129,10 @@ El sitio publicado sigue siendo la versión anterior. El despliegue de la versi�
 ## Seguridad
 
 - El repositorio es público: nunca se suben claves, archivos `.env`, exportaciones ni capturas con datos reales (ver `.gitignore`).
-- La clave `service_role` de Supabase nunca va en la web.
+- La clave `service_role` de Supabase nunca va en la web: la app usa solo la URL y la clave pública (anon).
+- El DNI se guarda cifrado en la base; el contratista y el técnico nunca lo reciben. Cada vez que Pluz lo ve, queda registrado.
+- Los datos personales se borran automáticamente 7 días después de la visita.
+- Las funciones del cliente tienen límite de intentos y bloquean temporalmente tras 10 enlaces falsos.
 
 ## Créditos
 

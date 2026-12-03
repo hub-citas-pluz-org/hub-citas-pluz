@@ -16,7 +16,7 @@ function psql(sql: string): string {
   try {
     return execFileSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', DB], { input: sql, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
   } catch (e) {
-    throw new Error(String((e as { stderr?: string }).stderr || e));
+    throw new Error(String((e as { stderr?: string }).stderr || e), { cause: e });
   }
 }
 

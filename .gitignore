@@ -28,3 +28,6 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Semilla generada para una fecha (se crea con: npm run semilla)
+supabase/seed.sql

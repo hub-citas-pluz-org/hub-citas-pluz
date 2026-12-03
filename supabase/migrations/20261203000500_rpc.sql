@@ -332,25 +332,27 @@ begin
   values (v_id, left(c ->> 'address', 200), (c -> 'pt' ->> 0)::double precision, (c -> 'pt' ->> 1)::double precision,
           (c ->> 'node')::integer, c ->> 'zone', 'manual', 'ok');
 
-  -- Los registros llegan con el número provisional del navegador.
+  -- Los registros llegan con el número provisional del navegador: se reemplaza por el definitivo.
   perform privado.agregar_registros('pluz',
     jsonb_build_object(
-      'eventos', (select coalesce(jsonb_agg(e || jsonb_build_object('id', v_id)), '[]') from jsonb_array_elements(coalesce(p -> 'eventos', '[]')) e),
-      'mensajes', (select coalesce(jsonb_agg(e || jsonb_build_object('id', v_id)), '[]') from jsonb_array_elements(coalesce(p -> 'mensajes', '[]')) e),
-      'cambios', (select coalesce(jsonb_agg(e || jsonb_build_object('id', v_id)), '[]') from jsonb_array_elements(coalesce(p -> 'cambios', '[]')) e)),
+      'eventos', (select coalesce(jsonb_agg(e || jsonb_build_object('id', v_id, 'text', replace(e ->> 'text', coalesce(p ->> 'provisional', v_id), v_id))), '[]') from jsonb_array_elements(coalesce(p -> 'eventos', '[]')) e),
+      'mensajes', (select coalesce(jsonb_agg(e || jsonb_build_object('id', v_id, 'text', replace(e ->> 'text', coalesce(p ->> 'provisional', v_id), v_id))), '[]') from jsonb_array_elements(coalesce(p -> 'mensajes', '[]')) e),
+      'cambios', (select coalesce(jsonb_agg(e || jsonb_build_object('id', v_id, 'text', replace(e ->> 'text', coalesce(p ->> 'provisional', v_id), v_id))), '[]') from jsonb_array_elements(coalesce(p -> 'cambios', '[]')) e)),
     array[v_id]);
   return jsonb_build_object('id', v_id, 'token', v_token);
 end;
 $$;
 
-create or replace function public.marcar_vistos(p_contratista text, p_seq bigint) returns void
+-- Marca como vistos todos los cambios registrados hasta ahora.
+create or replace function public.marcar_vistos(p_contratista text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v public.perfiles := privado.perfil_actual();
 begin
   if not (v.rol = 'pluz' or (v.rol = 'contratista' and v.contratista_id = p_contratista)) then
     raise exception 'No tienes permiso.' using errcode = '42501';
   end if;
-  insert into public.vistos_contratista (contratista_id, seq) values (p_contratista, p_seq)
+  insert into public.vistos_contratista (contratista_id, seq)
+  values (p_contratista, coalesce((select max(seq) from public.cambios), 0))
   on conflict (contratista_id) do update set seq = greatest(public.vistos_contratista.seq, excluded.seq);
 end;
 $$;
@@ -488,7 +490,7 @@ $$;
 -- ---------- Permisos de ejecución ----------
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.mi_perfil(), public.obtener_tablero(), public.guardar_cambios(jsonb),
-  public.crear_solicitud(jsonb), public.marcar_vistos(text, bigint), public.validar_codigo_visita(text, text),
+  public.crear_solicitud(jsonb), public.marcar_vistos(text), public.validar_codigo_visita(text, text),
   public.revelar_dni(text) to authenticated;
 grant execute on function public.cliente_obtener(text), public.cliente_guardar(text, jsonb), public.borrar_mis_datos(text) to anon, authenticated;
 
