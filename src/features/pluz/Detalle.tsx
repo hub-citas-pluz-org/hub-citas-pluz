@@ -15,7 +15,7 @@ import { CONTRACTORS } from '../../lib/data/constants';
 import { MapView } from '../../lib/geo/MapView';
 import { cap, dateLong, dateShort, esc, initials } from '../../lib/utils/format';
 import { STATUS_COLORS } from '../../lib/utils/status';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 const run = (fn: () => void, ok?: string) => { try { fn(); if (ok) toast(ok); } catch (e) { toast((e as Error).message, 'error'); } };
 
@@ -23,6 +23,33 @@ export function openAsClient(token: string) {
   setUi({ clientFrom: true, modal: null, selected: null, clientUi: { date: null, slot: null, rep: false } });
   navigate('#/c/' + token);
   window.scrollTo(0, 0);
+}
+
+/* El DNI llega enmascarado (****1234). Verlo completo queda registrado en el servidor y
+ * se vuelve a ocultar a los 30 segundos. */
+function DniField({ id, masked }: { id: string; masked: string }) {
+  const { api } = useHub();
+  const [full, setFull] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const t = setTimeout(() => setFull(null), 30000);
+    return () => clearTimeout(t);
+  }, [full]);
+  if (!masked) return <span className="muted">Sin DNI registrado</span>;
+  async function reveal() {
+    setBusy(true);
+    try { setFull(await api.revelarDni(id)); } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+  }
+  return (
+    <>
+      <span className="mono">{full ?? masked}</span>{' '}
+      {full
+        ? <Button size="sm" icon="eyeOff" onClick={() => setFull(null)}>Ocultar</Button>
+        : <Button size="sm" icon="eye" disabled={busy} onClick={() => void reveal()}>Ver DNI</Button>}{' '}
+      <Tag tone="blue">Solo Pluz · queda registrado</Tag>
+    </>
+  );
 }
 
 export function Detalle() {
@@ -53,7 +80,7 @@ export function Detalle() {
       <dl className="dl">
         {dl('Teléfono', <span className="mono">{a.phone}</span>)}
         {dl('Dirección', <>{a.address}, {a.zone} {a.addressValid ? <Tag tone="green">Validada</Tag> : <Tag tone="amber">Por validar</Tag>}</>)}
-        {dl('DNI', <><span className="mono">{a.dni}</span> <Tag tone="blue">Solo visible para Pluz</Tag></>)}
+        {dl('DNI', <DniField key={a.id} id={a.id} masked={a.dni} />)}
         {dl('Franja', a.date ? <>{cap(dateLong(a.date))} · <strong>{a.slot}</strong></> : 'Sin franja asignada')}
         {dl('Contratista y cuadrilla', <>{CONTRACTORS[a.contractor]} · {a.crew ? 'Cuadrilla ' + a.crew + ' (' + store.zoneName(a.contractor, a.crew) + ')' : 'Sin cuadrilla'} <AssignTag a={a} /><br /><span className="muted small">Zona de la visita: Cuadrilla {home.crew} · {home.zone.name}</span></>)}
         {dl('Plazo de visita', <><Remaining a={a} /> <span className="muted small">(vence {dateShort(store.deadline(a))}; solicitud del {dateShort(a.requested)})</span></>)}

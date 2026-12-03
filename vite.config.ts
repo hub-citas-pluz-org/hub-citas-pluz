@@ -14,7 +14,7 @@ export default defineConfig({
   server: { port: 5173 },
   preview: { port: 4173 },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/db/**/*.test.ts'],
     environment: 'node',
     testTimeout: 120000,
     hookTimeout: 120000

@@ -33,6 +33,19 @@ test('Pluz: resumen, citas y cerrar sesión', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ingresa a tu espacio' })).toBeVisible();
 });
 
+test('Pluz: el DNI llega enmascarado y «Ver DNI» lo muestra', async ({ page, isMobile }) => {
+  await login(page, 'pluz');
+  await expect(page.getByRole('heading', { name: 'Resumen', level: 1 })).toBeVisible();
+  if (isMobile) await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await page.getByRole('navigation', { name: 'Menú principal' }).getByRole('button', { name: 'Citas', exact: true }).click();
+  await page.locator('#f-q').fill('1041');
+  await page.locator('tbody tr', { hasText: 'FT-2026-1041' }).click();
+  await expect(page.getByText('****8731')).toBeVisible();
+  expect(await page.locator('body').innerText()).not.toMatch(/45128731/);
+  await page.getByRole('button', { name: 'Ver DNI' }).click();
+  await expect(page.getByText('45128731')).toBeVisible();
+});
+
 test('Contratista: agenda sin DNI', async ({ page }) => {
   await login(page, 'contratista');
   await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible();

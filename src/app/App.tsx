@@ -1,7 +1,7 @@
 /* Aplicación: enlace del cliente (#/c/<token>), inicio de sesión o el espacio de cada rol. */
 import { lazy, Suspense } from 'react';
 import { Toaster } from '../components/ui/Toast';
-import { HubProvider, Loading } from './domain';
+import { HubProvider, Loading, type Fuente } from './domain';
 import { Login } from './Login';
 import { parseRoute, useHash } from './router';
 import { useSession } from './session';
@@ -23,9 +23,10 @@ export function App() {
   else if (account.role === 'contratista') body = <ContratistaApp />;
   else body = <TecnicoApp />;
 
+  const fuente: Fuente = route.name === 'client' ? { tipo: 'cliente', token: route.token } : { tipo: 'personal', usuario: account!.user };
   return (
     <>
-      <HubProvider fallback={loading}>
+      <HubProvider fuente={fuente} fallback={loading}>
         <Suspense fallback={loading}>{body}</Suspense>
       </HubProvider>
       <Toaster />

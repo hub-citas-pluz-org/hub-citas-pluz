@@ -39,6 +39,16 @@ export interface StoreOptions {
   linkBase?: () => string;
   /* Genera tokens nuevos para el agendamiento rápido. */
   randomToken?: () => string;
+  /* Estado inicial que viene del servidor (si no se da, se cargan las citas inventadas). */
+  initial?: StoreSnapshot;
+}
+
+/* Lo que entrega el servidor para el rol que inició sesión. */
+export interface StoreSnapshot {
+  appts: Appt[];
+  changes: Change[];
+  seq: number;
+  lastSeen: Record<ContractorId, number>;
 }
 
 export interface AvailabilitySlot extends FitResult {
@@ -607,7 +617,14 @@ export function createStore(D: DomainData, R: Routing, opts: StoreOptions = {}) 
     st.changes.sort((x, y) => (x.at < y.at ? 1 : -1));
     st.lastSeen = { A: st.seq, B: st.seq };
   }
-  seed();
+  function load(s: StoreSnapshot) {
+    st.appts = s.appts;
+    st.changes = s.changes;
+    st.seq = s.seq;
+    st.lastSeen = { ...s.lastSeen };
+  }
+  if (opts.initial) load(opts.initial);
+  else seed();
 
   return {
     state: st,
@@ -619,6 +636,16 @@ export function createStore(D: DomainData, R: Routing, opts: StoreOptions = {}) 
     options, toStop, crewStops, route, crewPlan, homeCrew, zoneName,
     fit, autoAssign, allowedDates, availability, firstAvailable, nearestOptions, quickOptions,
     actions,
+    /* Reemplaza todo el estado con lo que trae el servidor. */
+    replaceState(s: StoreSnapshot) { load(s); emit(); },
+    /* El servidor asignó el número y el enlace definitivos a una solicitud nueva. */
+    renameAppt(oldId: string, newId: string, token: string) {
+      const a = find(oldId);
+      if (!a) return;
+      a.id = newId; a.token = token;
+      st.changes.forEach((c) => { if (c.id === oldId) c.id = newId; });
+      emit();
+    },
     /* Marca como vistos los cambios del contratista. */
     markSeen(c: ContractorId) { st.lastSeen[c] = st.seq; emit(); },
     setRouteCfg(c: ContractorId, patch: Partial<RouteCfg>) { st.routeCfg[c] = { ...st.routeCfg[c], ...patch }; emit(); },

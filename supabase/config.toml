@@ -1,0 +1,10 @@
+# Configuración mínima para la CLI de Supabase (opcional; el proyecto se configura con
+# scripts/supabase-aplicar.mjs y el panel web, ver docs/supabase.md).
+project_id = "hub-citas"
+
+[api]
+schemas = ["public"]
+
+[auth]
+# Solo el dueño crea las cuentas del personal.
+enable_signup = false

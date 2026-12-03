@@ -61,6 +61,8 @@ export interface Appt {
   eta?: string;
   result?: string;
   quick?: boolean;
+  /* Versión en el servidor: evita que dos personas pisen sus cambios. */
+  version?: number;
 }
 
 export interface Change {
