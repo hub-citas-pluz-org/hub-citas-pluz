@@ -1,0 +1,30 @@
+# Dependencias y compilados
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secretos y configuración local: NUNCA se suben
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.temp/
+supabase/.branches/
+
+# Datos personales y exportaciones: NUNCA se suben
+exportaciones/
+*.xlsx
+*.csv
+
+# Pruebas
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Editor y sistema
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,50 @@
+/* Tokens de diseño (PROMPT.md, sección 5). Paleta azul; contraste AA comprobado en
+ * tests/unit/contraste.test.ts. Los acentos amarillo y verde solo se usan en detalles pequeños. */
+@theme {
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-navy: #162D59;
+  --color-navy-pressed: #0E1F40;
+  --color-navy-hover: #1F3C73;
+  --color-navy-600: #2B4E8F;
+  --color-sky: #CFD9E9;
+  --color-mist: #E4EAF4;
+  --color-canvas: #F3F6FB;
+  --color-line: #DCE3EE;
+  --color-ink: #1B2433;
+  --color-ink-muted: #5B6678;
+  --color-accent-yellow: #F2B705;
+  --color-accent-green: #2E9E5B;
+}
+
+:root {
+  --primary: #162D59; --primary-600: #1F3C73; --primary-pressed: #0E1F40; --primary-alt: #2B4E8F;
+  --primary-50: #E4EAF4; --primary-100: #CFD9E9;
+  --bg: #F3F6FB; --card: #FFFFFF; --border: #DCE3EE; --border-strong: #C3CEDF;
+  --text: #1B2433; --muted: #5B6678; --faint: #8A94A6;
+  --red: #B42318; --red-50: #FDE8E8; --amber: #7A4F01; --amber-50: #FFF4E0; --green: #1B6E35; --green-50: #E4F5EA;
+  --blue: #1E4A8C; --blue-50: #E6EDF8; --violet: #5B3FA8; --violet-50: #EEE8F8; --orange: #A3410F; --orange-50: #FBE9E1;
+  --accent-yellow: #F2B705; --accent-green: #2E9E5B;
+  --wa: #1F7A4D; --wa-50: #E4F5EA; --chat-bg: #ECEFF4;
+  --radius: 12px; --radius-sm: 8px; --shadow: 0 1px 2px rgba(14, 31, 64, .06); --shadow-lg: 0 18px 50px rgba(14, 31, 64, .2);
+  --tap: 44px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font-sans); overflow-x: hidden; }
+h1, h2, h3 { line-height: 1.25; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 1.55rem; font-weight: 700; }
+h2 { font-size: 1.1rem; font-weight: 650; }
+h3 { font-size: 1rem; font-weight: 650; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--primary-alt); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--primary); color: #fff; padding: 10px 14px; border-radius: 8px; z-index: 100; }
+.skip:focus { left: 8px; }
+.muted { color: var(--muted); }
+.small { font-size: .84rem; }
+.mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.nowrap { white-space: nowrap; }
+.text-amber { color: var(--amber); } .text-green { color: var(--green); } .text-red { color: var(--red); }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
