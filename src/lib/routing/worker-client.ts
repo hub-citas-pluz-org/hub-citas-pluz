@@ -1,6 +1,6 @@
 /* Cliente del Web Worker del motor de rutas. Si el navegador no admite workers, calcula en el
  * hilo principal con el mismo motor (mismo resultado). */
-import type { Alternative, Cond, Direction, RouteOpts, RouteResult, Routing, Step, StopBase } from './engine';
+import type { Alternative, Cond, Direction, RouteOpts, RouteResult, Routing, Spot, Step, StopBase } from './engine';
 import type { WorkerRequest, WorkerResponse } from './worker-protocol';
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
@@ -58,6 +58,11 @@ export function createRoutingClient(local: Routing) {
     },
     alternatives(a: number, b: number, t: number, cond: Cond): Promise<Alternative[]> {
       return call('alternatives', [a, b, t, cond], () => local.alternatives(a, b, t, cond));
+    },
+    /* Incidentes: se aplican en el hilo principal y en el worker para que ambos coincidan. */
+    setSpots(list: Spot[]): Promise<boolean> {
+      local.setSpots(list);
+      return call('setSpots', [list], () => true);
     },
     directions(steps: Step[]): Promise<Direction[]> {
       return call('directions', [steps], () => local.directions(steps));

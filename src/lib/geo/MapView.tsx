@@ -78,10 +78,12 @@ export interface MapViewProps {
   maxZoom?: number;
   switcher?: boolean;
   onAction?: (action: string, id: string) => void;
+  /* Clic en el mapa (por ejemplo, para mover el pin de una dirección). */
+  onMapClick?: (lat: number, lng: number) => void;
   ref?: Ref<MapHandle>;
 }
 
-export function MapView({ D, R, sig, draw, height = '520px', label = 'Mapa', wheel = true, maxZoom = 16, switcher = true, onAction, ref }: MapViewProps) {
+export function MapView({ D, R, sig, draw, height = '520px', label = 'Mapa', wheel = true, maxZoom = 16, switcher = true, onAction, onMapClick, ref }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef<maplibregl.Marker[]>([]);
@@ -90,6 +92,7 @@ export function MapView({ D, R, sig, draw, height = '520px', label = 'Mapa', whe
   const ctxRef = useRef<DrawCtx | null>(null);
   const drawRef = useRef(draw);
   const actionRef = useRef(onAction);
+  const clickRef = useRef(onMapClick);
   const anim = useRef<{ raf: number; marker: maplibregl.Marker } | null>(null);
   const [base, setBaseState] = useState<Base>(currentBase);
   const [animText, setAnimText] = useState<{ t: string; label: string } | null>(null);
@@ -97,7 +100,7 @@ export function MapView({ D, R, sig, draw, height = '520px', label = 'Mapa', whe
   // `isStyleLoaded()` sigue en falso mientras cargan las fuentes; basta con que el estilo esté listo.
   const styleReady = useRef(false);
 
-  useEffect(() => { drawRef.current = draw; actionRef.current = onAction; sigRef.current = sig; });
+  useEffect(() => { drawRef.current = draw; actionRef.current = onAction; clickRef.current = onMapClick; sigRef.current = sig; });
 
   function stopAnim() {
     if (anim.current) { cancelAnimationFrame(anim.current.raf); anim.current.marker.remove(); anim.current = null; }
@@ -149,6 +152,7 @@ export function MapView({ D, R, sig, draw, height = '520px', label = 'Mapa', whe
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
     map.on('style.load', () => { styleReady.current = true; redraw(); });
+    map.on('click', (e) => clickRef.current?.(e.lngLat.lat, e.lngLat.lng));
     map.on('click', 'ov-line', (e) => {
       const id = e.features?.[0]?.properties?.click;
       if (id != null && ctxRef.current?.clicks[id]) ctxRef.current.clicks[id]();

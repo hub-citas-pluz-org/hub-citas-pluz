@@ -1,0 +1,11 @@
+{
+  "name": "Hub de citas · Agentica",
+  "short_name": "Hub de citas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#162d59",
+  "lang": "es-PE",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

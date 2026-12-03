@@ -21,6 +21,7 @@ import type { Leg, RouteResult } from '../../lib/routing/engine';
 import type { ApptStop } from '../../lib/rules/types';
 import { cap, dateLong, metersText } from '../../lib/utils/format';
 import { useAsync } from '../../lib/utils/use-async';
+import { ShareLocation } from './ShareLocation';
 
 const CAN_GO = ['Confirmada', 'Recordada', 'Reprogramada'];
 const DONE = ['Realizada', 'Cliente ausente'];
@@ -37,6 +38,7 @@ export default function TecnicoApp() {
   return (
     <div className="tech-page">
       <div className="tech-frame">
+        <ShareLocation contractor={contractor} crew={crew} />
         <header className="tech-head">
           <div className="tech-top"><Logo sub="Espacio técnico" /><UserMenu name={account.name} detail={account.user} onLogout={logout} /></div>
           <h1>Ruta de hoy</h1>

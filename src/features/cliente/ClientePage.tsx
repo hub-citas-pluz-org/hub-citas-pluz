@@ -1,6 +1,9 @@
 /* Enlace único del cliente (#/c/<token>). Interfaz mínima, sin registro: el enlace identifica
  * la solicitud. No muestra DNI. */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { crewKey, isFresh, useLive } from '../../lib/backend/live';
+import { downloadIcs } from '../../lib/notifications/ics';
+import { localNotify, minutesUntil } from '../../lib/notifications/reminders';
 import { useHub } from '../../app/domain';
 import { clearHash } from '../../app/router';
 import { setUi, useUi } from '../../app/ui-state';
@@ -17,15 +20,42 @@ import { MapView } from '../../lib/geo/MapView';
 import { cap, dateLong, dateShort, dayLabel } from '../../lib/utils/format';
 
 const EMPTY = { date: null, slot: null, rep: false };
+const finalStateOf = (s: string) => ['Realizada', 'Cancelada', 'No realizada'].includes(s);
 
 export default function ClientePage({ token }: { token: string }) {
-  const { store, data, routing } = useHub();
+  const { store, data, routing, backend } = useHub();
+  const positions = useLive((s) => s.positions);
+  const [last3, setLast3] = useState('');
+  const [eraseErr, setEraseErr] = useState('');
+  const [erasing, setErasing] = useState(false);
   const from = useUi((s) => s.clientFrom);
   const C = useUi((s) => s.clientUi);
   const modal = useUi((s) => s.modal);
   const repRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (C.rep) repRef.current?.focus(); }, [C.rep]);
   const a = store.byToken(token);
+  // Aviso local cuando faltan 2 horas o el técnico sale (si el cliente dio permiso).
+  const status = a?.status;
+  useEffect(() => {
+    if (!a) return;
+    if (status === 'En camino') localNotify('El técnico va en camino', 'Llegada estimada: ' + (a.eta ?? '—'));
+    else { const m = minutesUntil(a); if (m != null && m > 0 && m <= 120) localNotify('Tu visita es pronto', 'El técnico llega entre las ' + a.slot); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
+  async function eraseData() {
+    if (!/^\d{3}$/.test(last3)) { setEraseErr('Escribe los 3 últimos dígitos de tu DNI.'); return; }
+    setErasing(true);
+    try {
+      const r = await backend.verifyIdentity(token, last3);
+      if (r === 'incorrecto') { setEraseErr('Los dígitos no coinciden.'); return; }
+      if (r === 'bloqueado') { setEraseErr('Demasiados intentos. Espera 15 minutos.'); return; }
+      if (r === 'no_existe') { setEraseErr('Enlace no válido.'); return; }
+      await backend.erase(token);
+      setUi({ modal: null });
+      toast('Tus datos fueron eliminados.');
+      setTimeout(() => location.reload(), 800);
+    } catch (e) { setEraseErr((e as Error).message); } finally { setErasing(false); }
+  }
   const back = () => { setUi({ clientFrom: false, clientUi: EMPTY }); clearHash(); };
   const run = (fn: () => void, ok: string) => { try { fn(); toast(ok); } catch (e) { toast((e as Error).message, 'error'); } };
 
@@ -33,7 +63,7 @@ export default function ClientePage({ token }: { token: string }) {
     <div className="client-page">
       <header className="client-top"><Logo sub="Hub de citas" />{from ? <Button size="sm" icon="back" onClick={back}>Volver</Button> : null}</header>
       <main id="main" className="client-main" tabIndex={-1}>{inner}</main>
-      <footer className="client-foot small muted"><Icon name="shield" />No necesitas registrarte. Este enlace es personal y solo sirve para tu solicitud; no lo compartas.</footer>
+      <footer className="client-foot small muted"><Icon name="shield" />Este enlace es personal y solo sirve para tu solicitud; no lo compartas. Proyecto académico (Equipo 10 · Open Lab UPC).</footer>
     </div>
   );
   if (!a) return shell(<section className="client-card"><Empty title="Enlace no válido" text="Revisa el enlace que recibiste por WhatsApp." icon="link" /></section>);
@@ -62,6 +92,18 @@ export default function ClientePage({ token }: { token: string }) {
             {a.representative ? <p className="small">Te representará: {a.representative}</p> : null}
           </div>
         </div>
+        {a.visitCode && !finalStateOf(a.status) ? <div className="visit-code"><span className="small">Código de visita</span><strong className="mono">{a.visitCode}</strong><span className="small">Dáselo al técnico cuando llegue. No lo compartas con nadie más.</span></div> : null}
+        {a.date && !finalStateOf(a.status) ? <div className="btn-row"><Button size="sm" icon="calendar" onClick={() => downloadIcs(a, store.linkFor(a))}>Agregar a mi calendario</Button></div> : null}
+        {a.status === 'En camino' && a.crew ? (() => {
+          const p = positions[crewKey(a.contractor, a.crew)];
+          return (
+            <div className="mini-map">
+              <MapView D={data} R={routing} height="220px" label="Ubicación del técnico en camino" sig={'cam|' + a.id} wheel={false} maxZoom={17}
+                draw={(c) => { c.pin(c.ll(a.node), iconSvg('pin'), 'pin-place', { tip: 'Tu predio', z: 400 }); if (isFresh(p)) c.pin([p!.lat, p!.lng], iconSvg('moto'), 'pin-tech', { tip: 'Técnico', z: 500 }); }} />
+              <p className="small muted">{isFresh(p) ? 'Ubicación del técnico actualizada cada 5 segundos.' : 'Esperando la ubicación del técnico…'}</p>
+            </div>
+          );
+        })() : null}
         {a.status === 'Realizada' ? <p className="client-msg ok"><Icon name="check" />La visita técnica se realizó. Te informaremos el resultado por WhatsApp.</p> : null}
         {a.status === 'Cancelada' ? <p className="client-msg"><Icon name="info" />Esta visita fue cancelada. Si necesitas una nueva, escríbenos por WhatsApp.</p> : null}
         {a.status === 'En camino' ? <p className="client-msg ok"><Icon name="nav" />El técnico ya va en camino. Ya no es posible cambiar el horario.</p> : null}
@@ -107,6 +149,21 @@ export default function ClientePage({ token }: { token: string }) {
           </section>
         </>
       )}
+      {a.flags?.datosBorrados ? null : (
+        <section className="client-card">
+          <h2>Tus datos</h2>
+          <p className="small muted">Puedes pedir que eliminemos tus datos personales cuando quieras (Ley N.° 29733). <a href="#/privacidad">Aviso de privacidad</a></p>
+          <button type="button" className="link-btn danger small" onClick={() => { setLast3(''); setEraseErr(''); setUi({ modal: { type: 'cliErase', id: a.id } }); }}>Borrar mis datos</button>
+        </section>
+      )}
+      <Modal open={modal?.type === 'cliErase'} onClose={() => setUi({ modal: null })} title="¿Borrar tus datos?"
+        footer={<><Button onClick={() => setUi({ modal: null })}>Volver</Button><Button variant="danger" icon="x" disabled={erasing} onClick={eraseData}>Borrar mis datos</Button></>}>
+        <p>Se eliminarán tu nombre, DNI, celular y dirección. Si la visita estaba pendiente, se cancelará.</p>
+        <Field label="Para confirmar que eres tú, escribe los 3 últimos dígitos de tu DNI">
+          <input id="cli-last3" className="input" inputMode="numeric" maxLength={3} value={last3} onChange={(e) => { setLast3(e.target.value); setEraseErr(''); }} />
+        </Field>
+        {eraseErr ? <p className="reg-err" role="alert">{eraseErr}</p> : null}
+      </Modal>
       <Modal open={modal?.type === 'cliCancel'} onClose={() => setUi({ modal: null })} title="¿Cancelar tu visita?"
         footer={<><Button onClick={() => setUi({ modal: null })}>Volver</Button><Button variant="danger" icon="x" onClick={() => run(() => { store.actions.clientCancel(a.id); setUi({ modal: null }); }, 'Visita cancelada.')}>Sí, cancelar visita</Button></>}>
         <p>Si cancelas, el técnico no irá a tu predio. Podrás pedir una nueva visita por WhatsApp.</p>

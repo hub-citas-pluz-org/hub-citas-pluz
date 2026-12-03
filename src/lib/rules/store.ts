@@ -39,6 +39,8 @@ export interface StoreOptions {
   linkBase?: () => string;
   /* Genera tokens nuevos para el agendamiento rápido. */
   randomToken?: () => string;
+  /* Carga las 34 citas de ejemplo al crear el estado (por defecto, sí). */
+  seed?: boolean;
 }
 
 export interface AvailabilitySlot extends FitResult {
@@ -607,7 +609,31 @@ export function createStore(D: DomainData, R: Routing, opts: StoreOptions = {}) 
     st.changes.sort((x, y) => (x.at < y.at ? 1 : -1));
     st.lastSeen = { A: st.seq, B: st.seq };
   }
-  seed();
+  if (opts.seed !== false) seed();
+
+  /* ---------- Sincronización con la base de datos (fase 2) ----------
+   * No cambian las reglas: solo reemplazan o agregan citas y cambios que llegan de otro
+   * dispositivo, y avisan a la interfaz. */
+  function hydrate(appts: Appt[], changes: Change[], lastSeen?: Partial<Record<ContractorId, number>>) {
+    st.appts = appts;
+    st.changes = changes.slice().sort((x, y) => (x.at < y.at ? 1 : -1));
+    st.seq = st.changes.reduce((m, c) => Math.max(m, c.seq), 0);
+    st.lastSeen = { A: lastSeen?.A ?? st.seq, B: lastSeen?.B ?? st.seq };
+    emit();
+  }
+  function upsertAppt(a: Appt) {
+    const i = st.appts.findIndex((x) => x.id === a.id);
+    if (i >= 0) st.appts[i] = a; else st.appts.push(a);
+  }
+  /* Agrega un cambio que llegó de otro dispositivo (sin duplicar). */
+  function addChange(c: Omit<Change, 'seq'> & { seq?: number }): boolean {
+    const dup = st.changes.some((x) => x.id === c.id && x.kind === c.kind && x.at === c.at && x.text === c.text);
+    if (dup) return false;
+    st.seq = Math.max(st.seq + 1, c.seq ?? 0);
+    st.changes.unshift({ ...c, seq: st.seq } as Change);
+    st.changes.sort((x, y) => (x.at < y.at ? 1 : -1));
+    return true;
+  }
 
   return {
     state: st,
@@ -619,6 +645,7 @@ export function createStore(D: DomainData, R: Routing, opts: StoreOptions = {}) 
     options, toStop, crewStops, route, crewPlan, homeCrew, zoneName,
     fit, autoAssign, allowedDates, availability, firstAvailable, nearestOptions, quickOptions,
     actions,
+    hydrate, upsertAppt, addChange, chat, log,
     /* Marca como vistos los cambios del contratista. */
     markSeen(c: ContractorId) { st.lastSeen[c] = st.seq; emit(); },
     setRouteCfg(c: ContractorId, patch: Partial<RouteCfg>) { st.routeCfg[c] = { ...st.routeCfg[c], ...patch }; emit(); },

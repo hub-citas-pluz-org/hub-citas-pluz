@@ -9,21 +9,29 @@ import { MapaCitas } from './MapaCitas';
 import { Rapido } from './Rapido';
 import { Resumen } from './Resumen';
 import { Simulador } from './Simulador';
+import { LinksQR } from './LinksQR';
+import { Reportes } from '../reportes/Reportes';
+import { useEffect } from 'react';
+import { runReminders } from '../../lib/notifications/reminders';
 
 export default function PluzApp() {
   const hub = useHub();
   const page = useUi((s) => s.pluzPage);
   const groups = alertGroups(hub);
+  // Recordatorios automáticos (24 h y 2 h antes) mientras Pluz tenga el hub abierto.
+  useEffect(() => { const f = () => runReminders(hub.store, hub.backend); f(); const t = setInterval(f, 60_000); return () => clearInterval(t); }, [hub.store, hub.backend]);
   const nAlerts = groups.reduce((s, g) => s + g.items.length, 0);
   const items = [
     { key: 'resumen', label: 'Resumen', icon: 'grid' as const },
     { key: 'citas', label: 'Citas', icon: 'list' as const },
     { key: 'mapa', label: 'Mapa de citas', icon: 'map' as const },
     { key: 'alertas', label: 'Alertas', icon: 'bell' as const, badge: nAlerts || '' },
-    { key: 'simulador', label: 'Simulador de cliente', icon: 'chat' as const },
+    { key: 'simulador', label: 'Conversaciones', icon: 'chat' as const },
+    { key: 'qr', label: 'Links y QR', icon: 'link' as const },
+    { key: 'reportes', label: 'Reportes', icon: 'chart' as const },
     { key: 'rapido', label: 'Agendamiento rápido', icon: 'zap' as const }
   ];
-  const body = { resumen: <Resumen />, citas: <Citas />, mapa: <MapaCitas />, alertas: <Alertas groups={groups} />, simulador: <Simulador />, rapido: <Rapido /> }[page] ?? <Resumen />;
+  const body = { resumen: <Resumen />, citas: <Citas />, mapa: <MapaCitas />, alertas: <Alertas groups={groups} />, simulador: <Simulador />, qr: <LinksQR />, reportes: <Reportes />, rapido: <Rapido /> }[page] ?? <Resumen />;
   return (
     <>
       <Shell items={items} current={page} onGo={(k) => setUi({ pluzPage: k })} space="Espacio Pluz">{body}</Shell>

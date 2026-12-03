@@ -6,6 +6,7 @@ export type Modal =
   | { type: 'reprogramar'; id: string; date: string | null; slot: string | null }
   | { type: 'cancelar'; id: string }
   | { type: 'cliCancel'; id: string }
+  | { type: 'cliErase'; id: string }
   | null;
 
 export interface Filters { estado: string; zona: string; contratista: string; dia: string; q: string }

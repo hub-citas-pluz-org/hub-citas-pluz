@@ -63,7 +63,7 @@ export function Simulador() {
   });
   return (
     <>
-      <PageHead title="Simulador de cliente" sub="Responde como lo haría el cliente por WhatsApp. El estado de la cita cambia en todo el sistema." />
+      <PageHead title="Conversaciones" sub="Mensajes con cada cliente. Puedes responder en su nombre si te escribe por otro medio; el estado de la cita cambia en todo el sistema." />
       <div className="sim">
         <section className="card sim-list" aria-label="Elegir cita">
           <h2 className="card-title"><Icon name="list" />Citas</h2>

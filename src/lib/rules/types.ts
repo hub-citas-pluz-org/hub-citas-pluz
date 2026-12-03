@@ -61,6 +61,91 @@ export interface Appt {
   eta?: string;
   result?: string;
   quick?: boolean;
+  /* ---- Campos de las fases 2 a 6 (opcionales; las citas de ejemplo no los traen) ---- */
+  /* Por dónde llegó la solicitud. */
+  origin?: 'link' | 'qr' | 'pluz';
+  /* Campaña del QR (jurado, clientes, compañeros…), para segmentar los reportes. */
+  campaign?: string;
+  /* Quién recibe al técnico. */
+  receiver?: Receiver;
+  /* Código de 4 dígitos que el cliente entrega al técnico. */
+  visitCode?: string;
+  /* La visita se cerró con el código correcto del cliente. */
+  verified?: boolean;
+  consent?: Consent;
+  flags?: ApptFlags;
+  /* Recordatorios ya enviados: tipo → fecha y hora ISO. */
+  reminders?: Record<string, string>;
+  /* Canales de recordatorio elegidos por el cliente. */
+  channels?: ReminderChannel[];
+  arrivedAt?: string;
+  calledAt?: string;
+  /* Foto de la fachada (cliente ausente): ruta en Storage o imagen reducida. */
+  photo?: string;
+  /* Motivo cuando la visita no se pudo realizar. */
+  failReason?: string;
+  /* Distancia en metros entre la dirección escrita y el pin del mapa. */
+  geocodeDistance?: number;
+}
+
+export type ReminderChannel = 'chat' | 'calendario' | 'push' | 'sms';
+
+export interface Receiver {
+  type: 'titular' | 'familiar' | 'otra';
+  name?: string;
+  phone?: string;
+}
+
+export interface Consent {
+  version: string;
+  at: string;
+  data: boolean;
+  reminders: boolean;
+}
+
+export interface ApptFlags {
+  fueraCobertura?: boolean;
+  direccionPorValidar?: boolean;
+  noPuede?: boolean;
+  datosBorrados?: boolean;
+}
+
+/* Evento del embudo del formulario del cliente (para Reportes). */
+export interface FunnelEvent {
+  session: string;
+  origin: 'link' | 'qr';
+  campaign: string;
+  step: string;
+  type: 'inicio' | 'paso' | 'error' | 'fin' | 'abandono';
+  field?: string;
+  detail?: string;
+  at: string;
+  apptId?: string;
+}
+
+/* Incidente de tráfico reportado (tipo Waze). */
+export interface Incident {
+  id: string;
+  type: IncidentType;
+  lat: number;
+  lng: number;
+  radius: number;
+  note?: string;
+  by: string;
+  at: string;
+  expires: string;
+  confirms: number;
+}
+export type IncidentType = 'trafico' | 'obra' | 'accidente' | 'cerrada' | 'lluvia' | 'peligro' | 'otro';
+
+/* Posición en vivo de un técnico. */
+export interface Position {
+  contractor: string;
+  crew: string;
+  lat: number;
+  lng: number;
+  at: string;
+  apptId?: string | null;
 }
 
 export interface Change {

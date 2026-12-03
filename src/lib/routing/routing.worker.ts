@@ -17,6 +17,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
     else if (fn === 'baseline') result = r.baseline(args[0], args[1]);
     else if (fn === 'alternatives') result = r.alternatives(args[0], args[1], args[2], args[3]);
     else if (fn === 'directions') result = r.directions(args[0]);
+    else if (fn === 'setSpots') { r.setSpots(args[0]); result = true; }
     else throw new Error('Función desconocida');
     const res: WorkerResponse = { id, ok: true, result };
     (self as unknown as Worker).postMessage(res);

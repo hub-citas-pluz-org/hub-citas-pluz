@@ -15,7 +15,7 @@ import { CONTRACTORS } from '../../lib/data/constants';
 import { MapView } from '../../lib/geo/MapView';
 import { cap, dateLong, dateShort, esc, initials } from '../../lib/utils/format';
 import { STATUS_COLORS } from '../../lib/utils/status';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 const run = (fn: () => void, ok?: string) => { try { fn(); if (ok) toast(ok); } catch (e) { toast((e as Error).message, 'error'); } };
 
@@ -23,6 +23,20 @@ export function openAsClient(token: string) {
   setUi({ clientFrom: true, modal: null, selected: null, clientUi: { date: null, slot: null, rep: false } });
   navigate('#/c/' + token);
   window.scrollTo(0, 0);
+}
+
+/* DNI enmascarado; se revela a pedido y la consulta queda registrada (auditoría). */
+function DniCell({ id, dni }: { id: string; dni: string }) {
+  const { backend } = useHub();
+  const [shown, setShown] = useState<{ id: string; v: string } | null>(null);
+  const full = shown?.id === id ? shown.v : null;
+  return (
+    <>
+      <span className="mono">{full ?? (dni ? '•••• ' + dni.slice(-4) : '••••••••')}</span>{' '}
+      {full ? null : <button type="button" className="link-btn small" onClick={() => { void backend.revealDni(id).then((v) => setShown({ id, v: v || dni })).catch((e: Error) => toast(e.message, 'error')); }}><Icon name="eye" />Ver</button>}
+      {' '}<Tag tone="blue">Solo visible para Pluz</Tag>
+    </>
+  );
 }
 
 export function Detalle() {
@@ -53,7 +67,12 @@ export function Detalle() {
       <dl className="dl">
         {dl('Teléfono', <span className="mono">{a.phone}</span>)}
         {dl('Dirección', <>{a.address}, {a.zone} {a.addressValid ? <Tag tone="green">Validada</Tag> : <Tag tone="amber">Por validar</Tag>}</>)}
-        {dl('DNI', <><span className="mono">{a.dni}</span> <Tag tone="blue">Solo visible para Pluz</Tag></>)}
+        {dl('DNI', <DniCell id={a.id} dni={a.dni} />)}
+        {a.origin ? dl('Origen', (a.origin === 'qr' ? 'QR' : a.origin === 'link' ? 'Enlace' : 'Pluz') + (a.campaign ? ' · ' + a.campaign : '')) : null}
+        {a.receiver && a.receiver.type !== 'titular' ? dl('Recibe', (a.receiver.name ?? '') + ' · ' + (a.receiver.phone ?? '')) : null}
+        {a.flags?.direccionPorValidar ? dl('Dirección', <Tag tone="amber">Por validar · pin a {a.geocodeDistance} m de su ubicación</Tag>) : null}
+        {a.verified ? dl('Presencia', <Tag tone="green">Verificada con código</Tag>) : null}
+        {a.failReason ? dl('No realizada', a.failReason) : null}
         {dl('Franja', a.date ? <>{cap(dateLong(a.date))} · <strong>{a.slot}</strong></> : 'Sin franja asignada')}
         {dl('Contratista y cuadrilla', <>{CONTRACTORS[a.contractor]} · {a.crew ? 'Cuadrilla ' + a.crew + ' (' + store.zoneName(a.contractor, a.crew) + ')' : 'Sin cuadrilla'} <AssignTag a={a} /><br /><span className="muted small">Zona de la visita: Cuadrilla {home.crew} · {home.zone.name}</span></>)}
         {dl('Plazo de visita', <><Remaining a={a} /> <span className="muted small">(vence {dateShort(store.deadline(a))}; solicitud del {dateShort(a.requested)})</span></>)}

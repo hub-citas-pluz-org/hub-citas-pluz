@@ -13,6 +13,9 @@ import { Heap } from './heap';
 
 export type Cond = Record<string, boolean | undefined>;
 
+/* Incidente reportado en un punto (tipo Waze): multiplica el tiempo de los tramos cercanos. */
+export interface Spot { lat: number; lng: number; radius: number; factor: number }
+
 export interface StopBase {
   id: string;
   n: number;
@@ -138,10 +141,32 @@ export function createRouting(G: Graph) {
   const E = G.edges;
   const ADJ = G.adj;
 
+  /* Incidentes por punto. Sin incidentes, el cálculo es idéntico al de la versión anterior. */
+  let spotMap = new Map<GEdge, number>();
+  let spotVersion = 0;
+  const ck = (c?: Cond) => condKey(c) + (spotMap.size ? '#s' + spotVersion : '');
+  function setSpots(list: Spot[]) {
+    const next = new Map<GEdge, number>();
+    for (const sp of list) {
+      const k = Math.cos((sp.lat * Math.PI) / 180);
+      for (const e of E) {
+        const a = N[e.a], b = N[e.b];
+        const mlat = (a.lat + b.lat) / 2, mlng = (a.lng + b.lng) / 2;
+        const d = Math.hypot((mlat - sp.lat) * 111320, (mlng - sp.lng) * 111320 * k);
+        if (d <= sp.radius) next.set(e, (next.get(e) ?? 1) * sp.factor);
+      }
+    }
+    spotMap = next;
+    spotVersion++;
+    cache.clear();
+    memo.clear();
+  }
+
   function trafficFactor(e: GEdge, t: number, cond: Cond = {}): number {
     let f = (1 + CLASSES[e.cls].sens * peak(t)) * e.v;
     if (cond.lluvia) f *= 1.2;
     for (const id of e.inc) if (cond[id]) f *= INCIDENTS.find((x) => x.id === id)!.factor;
+    if (spotMap.size) { const sp = spotMap.get(e); if (sp) f *= sp; }
     return f;
   }
   const freeMin = (e: GEdge) => (e.m / 1000 / CLASSES[e.cls].speed) * 60;
@@ -150,7 +175,7 @@ export function createRouting(G: Graph) {
   /* ---- Dijkstra dependiente del tiempo (con caché por hora de salida) ---- */
   const cache = new Map<string, DijkstraResult>();
   function dijkstraTD(src: number, t0: number, cond: Cond): DijkstraResult {
-    const key = src + '|' + t0 + '|' + condKey(cond);
+    const key = src + '|' + t0 + '|' + ck(cond);
     const hit = cache.get(key);
     if (hit) return hit;
     const n = N.length;
@@ -238,7 +263,7 @@ export function createRouting(G: Graph) {
   /* ---- Orden óptimo: programación dinámica con etiquetas Pareto ---- */
   const memo = new Map<string, RouteResult<StopBase>>();
   function optimize<S extends StopBase>(stops: S[], o: RouteOpts): RouteResult<S> {
-    const key = stops.map((s) => s.id + '@' + s.n + ':' + s.win[0]).join('|') + '#' + [o.start, o.end, o.depart, o.service, condKey(o.cond)].join(',');
+    const key = stops.map((s) => s.id + '@' + s.n + ':' + s.win[0]).join('|') + '#' + [o.start, o.end, o.depart, o.service, ck(o.cond)].join(',');
     const hit = memo.get(key);
     if (hit) return hit as RouteResult<S>;
     const res = optimizeRaw(stops, o);
@@ -428,6 +453,7 @@ export function createRouting(G: Graph) {
   }
 
   return {
+    setSpots,
     trafficFactor,
     edgeLevel: (e: GEdge, t: number, cond: Cond) => level(trafficFactor(e, t, cond)),
     leg,

@@ -99,3 +99,58 @@
   .user-btn .who-text { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .btn, .role-card { transition: none; } .spinner { animation-duration: 2s; } }
+
+/* ---- Registro del cliente (fase 3) ---- */
+.reg-page .client-main { max-width: 560px; }
+.reg-phone { width: 100%; max-width: 560px; margin: 0 auto; }
+.reg-chat { max-height: none; min-height: 60vh; display: flex; flex-direction: column; gap: 8px; }
+.reg-chat .msg > div > p + p { margin-top: 6px; }
+.reg-card { background: #fff; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.reg-input { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+.reg-input .reg-err { grid-column: 1 / -1; }
+.reg-err { color: #B42318; display: flex; gap: 6px; align-items: center; font-size: 14px; margin: 0; }
+.ok-text { color: #157F3C; display: flex; gap: 6px; align-items: center; }
+.reg-sim { background: #FFF7E0; border: 1px solid #F2C94C; border-radius: 8px; padding: 6px 8px; display: flex; gap: 6px; align-items: center; }
+.reg-links { display: flex; justify-content: space-between; gap: 8px; }
+.reg-options { display: grid; gap: 8px; }
+.reg-sum { display: grid; gap: 6px; margin: 8px 0; }
+.reg-sum > div { display: grid; grid-template-columns: 80px 1fr auto; gap: 8px; align-items: baseline; }
+.reg-sum dt { color: #5B6475; font-size: 13px; }
+.reg-sum dd { margin: 0; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.check input { margin-top: 3px; width: 18px; height: 18px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg-opt { border: 1px solid #cfd9e9; border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; font-size: 14px; }
+.seg-opt.is-on { background: #162d59; color: #fff; border-color: #162d59; }
+.seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.field-label { font-size: 14px; font-weight: 600; }
+.visit-code { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px dashed #162d59; border-radius: 12px; padding: 10px; margin: 10px 0; background: #F4F7FC; }
+.visit-code strong { font-size: 32px; letter-spacing: 6px; color: #162d59; }
+.break { word-break: break-all; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pin-tech { background: #1A73E8; color: #fff; border-radius: 50%; }
+.prose h2 { margin-top: 16px; font-size: 18px; }
+.prose ul { padding-left: 20px; }
+
+/* ---- Reportes, QR y presentación (fases 5 y 6) ---- */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
+.kpi-num { font-size: 32px; font-weight: 700; color: #162d59; }
+.bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.bars li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.bars-track { background: #E8EEF7; border-radius: 6px; height: 12px; overflow: hidden; }
+.bars-fill { display: block; height: 100%; background: #162d59; border-radius: 6px; }
+.bars-num { font-variant-numeric: tabular-nums; }
+.sep { border: 0; border-top: 1px solid #E3E8F0; margin: 12px 0; }
+.qr-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qr-img { border-radius: 8px; background: #fff; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.filter-chip { border: 1px solid #cfd9e9; border-radius: 999px; padding: 4px 12px; background: #fff; cursor: pointer; }
+.filter-chip.is-on { background: #162d59; color: #fff; }
+.present { min-height: 100vh; background: #162d59; color: #fff; padding: 16px; }
+.present-top { display: flex; justify-content: space-between; align-items: center; }
+.present-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 16px; }
+.present-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.present-live { background: #fff; color: #1B2433; border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.present-counter { display: flex; align-items: baseline; gap: 10px; font-size: 20px; }
+.present-counter span { font-size: 64px; font-weight: 800; color: #162d59; }

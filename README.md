@@ -123,3 +123,32 @@ El sitio publicado sigue siendo la versión anterior. El despliegue de la versi�
 ## Créditos
 
 Calles y límites distritales © colaboradores de OpenStreetMap (ODbL). Mapa base de OpenFreeMap / OpenMapTiles. Imágenes satelitales © Esri.
+
+## Base de datos en línea (Supabase) — fases 2 a 6
+
+Sin configuración, el hub funciona en **modo local** (los datos quedan en el navegador y se
+comparten entre pestañas). Para que las citas del QR lleguen a todos los dispositivos:
+
+1. Crea un proyecto en [supabase.com](https://supabase.com) (región São Paulo).
+2. En **SQL Editor**, guarda la clave de cifrado del DNI en Vault (elige una frase larga):
+   `select vault.create_secret('una-frase-larga-y-secreta', 'hubcitas_clave');`
+3. Ejecuta el esquema: pega `supabase/migrations/20261203000000_esquema.sql` en el SQL Editor
+   (o `npx supabase db push`). Crea tablas, RLS, funciones y tiempo real.
+4. Crea las cuentas del personal (en tu computadora, con la clave *service_role*, que nunca va al frontend):
+   `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... CLAVE_INICIAL='...' node supabase/scripts/crear-usuarios.mjs`
+5. En GitHub → *Settings → Secrets and variables → Actions* agrega `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_ANON_KEY` (clave *anon*, es pública) y vuelve a desplegar.
+6. Opcional — SMS real: despliega `supabase/functions/enviar-otp`, define los secretos de Twilio
+   (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`), cambia `otp_modo` a `real` en la
+   tabla `config` y agrega `VITE_OTP_REAL=1`. Sin esto, el código se muestra en pantalla (modo simulado).
+7. Opcional — notificaciones push: despliega `supabase/functions/enviar-push` con las claves VAPID y agrega `VITE_VAPID_PUBLIC_KEY`.
+
+> El plan gratuito pausa el proyecto tras 7 días sin uso: ábrelo un día antes de la presentación.
+
+### Flujo del cliente
+
+- QR / enlace: `…/#/agendar?src=qr&campana=jurado` (Pluz → **Links y QR** genera el QR por campaña).
+- Pasos: consentimiento (Ley 29733) → nombre → DNI → celular → código SMS → dirección y pin en el mapa
+  → horario con cupo → quién recibe → recordatorios → resumen editable → **código de visita de 4 dígitos**.
+- Enlace personal `#/c/<token>`: cambiar horario, representante, calendario (.ics), ver al técnico en camino, cancelar, **borrar mis datos**.
+- Diagrama y casos borde: [`docs/flujo-cliente.md`](docs/flujo-cliente.md).

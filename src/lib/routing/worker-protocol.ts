@@ -4,7 +4,7 @@ export type WorkerArgs = any[];
 
 export interface WorkerRequest {
   id: number;
-  fn: 'optimize' | 'baseline' | 'alternatives' | 'directions';
+  fn: 'optimize' | 'baseline' | 'alternatives' | 'directions' | 'setSpots';
   args: WorkerArgs;
 }
 

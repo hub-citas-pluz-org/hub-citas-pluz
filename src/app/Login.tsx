@@ -4,7 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../components/ui/Button';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { Logo } from '../components/ui/Logo';
-import { authenticate, type Role } from './accounts';
+import { getBackend } from '../lib/backend';
+import type { Role } from './accounts';
 import { useSession } from './session';
 import { LoginBackdrop } from './LoginBackdrop';
 
@@ -22,15 +23,24 @@ export function Login() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
 
-  function submit(e: FormEvent) {
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (!role) { setError('Elige tu rol para continuar.'); return; }
     if (!user.trim() || !pass) { setError('Escribe tu usuario y tu contraseña.'); return; }
-    const acc = authenticate(user, pass);
-    if (!acc) { setError('Usuario o contraseña incorrectos.'); return; }
-    if (acc.role !== role) { setError(`Esta cuenta no pertenece al rol ${ROLES[role].name}.`); return; }
-    setError('');
-    login(acc);
+    setBusy(true);
+    try {
+      const b = await getBackend();
+      const acc = await b.signIn(user, pass);
+      if (acc.role !== role) { await b.signOut(); setError(`Esta cuenta no pertenece al rol ${ROLES[role].name}.`); return; }
+      setError('');
+      login(acc);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -69,7 +79,7 @@ export function Login() {
             </span>
           </label>
           {error ? <p className="login-error" role="alert"><Icon name="alert" />{error}</p> : null}
-          <Button type="submit" variant="primary" icon="chevron">Ingresar</Button>
+          <Button type="submit" variant="primary" icon="chevron" disabled={busy}>{busy ? 'Ingresando…' : 'Ingresar'}</Button>
         </form>
       </div>
     </main>
